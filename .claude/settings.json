@@ -1,0 +1,47 @@
+{
+  "attribution": {
+    "commit": ""
+  },
+  "permissions": {
+    "allow": [
+      "Bash(./scripts/run.mjs *)",
+      "Bash($janissary/scripts/run.mjs *)",
+      "Bash(npm *)",
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(ls *)",
+      "Bash(cp *)",
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(/usr/local/opt/gh/bin/gh *)",
+      "Bash(rm */.janissary/workspace/*)",
+      "Bash(rm temp/*)",
+      "Bash(rm ./temp/*)",
+      "Bash(rm -f temp/*)",
+      "Bash(rm -f ./temp/*)",
+      "Bash(mkdir *)",
+      "Bash(mv ./product/plans/draft/* ./product/plans/ready/*)",
+      "Bash(mv ./product/plans/ready/* ./product/plans/complete/*)",
+      "Bash(mv product/plans/draft/* product/plans/ready/*)",
+      "Bash(mv product/plans/ready/* product/plans/complete/*)",
+      "Bash(npx *)",
+      "Bash(find *)",
+      "Bash(cat *)",
+      "Bash(kill *)",
+      "Bash(screencapture *)",
+      "Bash(chmod +x node_modules/node-pty/prebuilds/*)",
+      "Bash(echo *)",
+      "Bash(rg *)",
+      "Bash(grep *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(nl *)",
+      "Bash(sed *)",
+      "Bash(awk *)",
+      "Bash(node *)",
+      "mcp__janissary"
+    ]
+  }
+}
