@@ -2,12 +2,16 @@
 
 ### Package
 
-The repository is an npm project named `janissary-tacos`. Running `npm install` from the repository root succeeds. The project has no dependencies.
+The repository is an npm project named `janissary-tacos`. Running `npm install` from the repository root installs the tools needed to run, build, and check the application.
 
 ### Publishing
 
 The package is private. npm refuses to publish it to the registry.
 
-### Scripts
+### Running the application
 
-The only script is `test`. No tests are set up, so `npm test` prints "Error: no test specified" and exits with an error.
+`npm run dev` serves the application for development and updates the open page when the source changes. `npm run build` type checks the source and writes a production build, and stops without building when type checking fails. `npm run preview` serves the production build.
+
+### Checking the source
+
+`npm test` runs the automated tests once. `npm run lint` checks the source against the lint rules. `npm run typecheck` checks types without building.
