@@ -49,12 +49,18 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <h3>Sample hours</h3>
       <p>Tuesday–Sunday, 11 am–9 pm</p>
       <p>Monday closed</p>
+      <h3>Sample payment methods</h3>
+      <p>Cash and credit cards</p>
+      <p>Check with JT's before ordering.</p>
     </div>
     <div>
       <img src="/park-map.png" width="1000" height="620" loading="lazy"
         alt="Map of JT's on South 1st Street between West Gibson and West Elizabeth">
       <h3>1311 S. 1st St. Park</h3>
       <address>1311 S. 1st St., Austin, TX 78704</address>
+      <h3>At the park</h3>
+      <p>Parking is available at the park.</p>
+      <p>Enjoy your tacos at the shared outdoor tables.</p>
       <a href="https://www.google.com/maps/dir/?api=1&destination=30.2507445,-97.754281">Get directions</a>
     </div>
   </div>

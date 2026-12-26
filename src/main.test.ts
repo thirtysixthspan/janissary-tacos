@@ -121,6 +121,15 @@ it('labels the sample hours and shows the closed day', () => {
   expect(about?.textContent).toContain('Monday closed')
 })
 
+it('shows park amenities and asks visitors to confirm the sample payment methods', () => {
+  const about = document.querySelector('main + section')!
+  expect(about.textContent).toContain('Parking is available at the park.')
+  expect(about.textContent).toContain('shared outdoor tables')
+  expect(about.textContent).toContain('Sample payment methods')
+  expect(about.textContent).toContain('Cash and credit cards')
+  expect(about.textContent).toContain("Check with JT's before ordering.")
+})
+
 it('shows the full rating breakdown separately from the sample reviews', () => {
   const section = document.querySelector('.about + section')!
   expect(section.querySelector('h2')?.textContent).toBe('Reviews')
