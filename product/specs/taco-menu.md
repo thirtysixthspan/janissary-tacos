@@ -6,7 +6,7 @@ The menu offers Al Pastor, Carne Asada, Carnitas, Birria, Pollo Asado, Baja Fish
 
 ### Menu layout
 
-The Tacos list shows each name beside its photo and price. The list has one column on narrow screens and two on wider screens.
+The Tacos list shows each name beside its photo and price. Below each price, the menu lists the taco's filling and toppings. The list has one column on narrow screens and two on wider screens.
 
 ### Prices
 

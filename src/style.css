@@ -124,10 +124,17 @@ li {
     text-wrap: balance;
   }
 
-  p {
+  h3 + p {
     margin-top: 8px;
     color: #a42618;
     font-weight: 800;
     font-size: 1.15rem;
+  }
+
+  .ingredients {
+    margin-top: 6px;
+    color: #74553e;
+    font-size: 0.95rem;
+    line-height: 1.4;
   }
 }

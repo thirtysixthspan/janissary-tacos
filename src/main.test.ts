@@ -39,6 +39,12 @@ it('lists each taco with its individual price below the banner', () => {
   ])
 })
 
+it('shows the filling and toppings below each taco price', () => {
+  const rows = document.querySelectorAll('main li')
+  const ingredients = Array.from(rows, row => row.querySelector('p + p')?.textContent)
+  expect(ingredients).toEqual(tacos.map(taco => taco.alt))
+})
+
 it('pairs each taco with its own photo and ingredient description', () => {
   const items = document.querySelectorAll('main li')
   for (const taco of tacos) {
