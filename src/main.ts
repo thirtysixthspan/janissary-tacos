@@ -3,7 +3,7 @@ import './special.css'
 import { special, tacos } from './tacos.js'
 import { drinks, desserts } from './refreshments.js'
 import { reviewsSection, setupReviews } from './reviews.js'
-import { setupCart } from './cart.js'
+import { setupCart } from './cart-setup.js'
 
 function quantityControl(item: { id: string; name: string }) {
   return `

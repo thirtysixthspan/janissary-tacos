@@ -1,8 +1,3 @@
 <!-- This file is for maintaining work items tied to a pull request and lives on a pull request's own branch while that pull request is open. It should be empty on master, holding no more than this comment and the heading. Accepts Problem Items, Change Items, and Work Items; format: ai/guidelines/backlog.md. -->
 
 # pull-request
-
-* The cart core imports its DOM controls and stylesheet while the controls import the core's Cart type, so setupCart's placement makes the two modules depend on each other.
-Severity: 3/10, Risk: 2/10
-In `src/cart.ts`, `createCart` is the storage-injectable core taking catalog entries and an optional `CartStorage`, and its core cases in `src/cart.test.ts` exercise it with fake storage without building page markup, but the same file now imports `./cart.css` and the DOM helpers from `./cart-controls.js` because `setupCart` is defined there and calls `collectQuantitySteppers`, `restoreQuantitySteppers`, `failQuantityControls` and `attachQuantityStepperHandlers`. `src/cart-controls.ts` in turn imports `type { Cart }` from `./cart.js`. No test imports the controls module directly; the page cases in `src/cart.test.ts` reach it only by importing `src/main.js`, and the only `setupCart` call site is in `src/main.ts`.
-Reusing or testing the headless core now drags the stylesheet and DOM stepper module into its import graph, and a future runtime import from `./cart.js` inside the controls module, the natural direction for wiring code, turns the present type-only back edge into a runtime module cycle; either coupling makes the next checkout-wiring change touch both modules and risks load-order surprises.
