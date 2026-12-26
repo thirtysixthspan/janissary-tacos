@@ -84,7 +84,11 @@ h2 {
   font-weight: 900;
 }
 
-main > p {
+main section + section {
+  margin-top: clamp(32px, 5vw, 64px);
+}
+
+main section > p {
   color: #74553e;
   margin-top: 6px;
 }

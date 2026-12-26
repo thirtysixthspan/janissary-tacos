@@ -4,14 +4,20 @@
 
 The menu offers Al Pastor, Carne Asada, Carnitas, Birria, Pollo Asado, Baja Fish, Chipotle Shrimp, Mushroom & Poblano, Potato & Egg, and Black Bean & Sweet Potato.
 
+### Drinks and desserts
+
+Drinks include Watermelon Agua Fresca, Horchata, Hibiscus Tea and Mexican Limeade. Desserts include Churros, Caramel Flan, Tres Leches Cake and Mango Paleta.
+
 ### Menu layout
 
-The Tacos list shows each name beside its photo and price. Below each price, the menu lists the taco's filling and toppings. The list has one column on narrow screens and two on wider screens.
+The menu has three sections in order, Tacos, Drinks and Desserts. Each item shows its name, photo and price with a description below the price. Each section has one column on narrow screens and two on wider screens.
 
 ### Prices
 
 The menu labels the amounts as sample prices per taco in US dollars. Potato & Egg costs $3.50. Al Pastor, Carnitas, Pollo Asado, Mushroom & Poblano and Black Bean & Sweet Potato cost $4.00 each. Carne Asada costs $4.50. Birria and Baja Fish cost $5.00 each. Chipotle Shrimp costs $5.50.
 
+Sample drink prices are $3.50 each for Watermelon Agua Fresca and Horchata and $3.00 each for Hibiscus Tea and Mexican Limeade. Sample dessert prices per serving are $4.00 for Churros, $4.50 for Caramel Flan, $5.00 for Tres Leches Cake and $3.00 for Mango Paleta.
+
 ### Product photos
 
-Each taco has its own square photo showing the filling and toppings in a corn tortilla. The alternative text describes the ingredients visible in the photo.
+Each item has its own square photo. Taco photos show the filling and toppings in a corn tortilla. The alternative text describes the ingredients visible in the photo.
