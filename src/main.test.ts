@@ -20,7 +20,7 @@ it("introduces JT's and its South Austin location in the page banner", () => {
 })
 
 it('lists each taco with its individual price below the banner', () => {
-  const items = document.querySelectorAll('header + main ul li')
+  const items = document.querySelectorAll('header + main [aria-label="Tacos"] li')
   const menu = Array.from(items, item => [
     item.querySelector('h3')?.textContent,
     item.querySelector('p')?.textContent,
@@ -40,13 +40,13 @@ it('lists each taco with its individual price below the banner', () => {
 })
 
 it('shows the filling and toppings below each taco price', () => {
-  const rows = document.querySelectorAll('main li')
+  const rows = document.querySelectorAll('main [aria-label="Tacos"] li')
   const ingredients = Array.from(rows, row => row.querySelector('p + p')?.textContent)
   expect(ingredients).toEqual(tacos.map(taco => taco.alt))
 })
 
 it('pairs each taco with its own photo and ingredient description', () => {
-  const items = document.querySelectorAll('main li')
+  const items = document.querySelectorAll('main [aria-label="Tacos"] li')
   for (const taco of tacos) {
     const item = Array.from(items).find(row => row.querySelector('h3')?.textContent === taco.name)
     const photo = item?.querySelector('img')
@@ -57,9 +57,39 @@ it('pairs each taco with its own photo and ingredient description', () => {
 
 it('identifies the sample prices and replaces the starter page content', () => {
   expect(document.querySelector('main h2')?.textContent).toBe('Tacos')
-  expect(document.querySelector('main > p')?.textContent).toBe('Sample prices per taco')
+  expect(document.querySelector('main [aria-label="Tacos"] > p')?.textContent).toBe('Sample prices per taco')
   expect(document.body.textContent).not.toContain('Get started')
   expect(document.querySelector('#counter, #next-steps')).toBeNull()
+})
+
+it('groups the menu into tacos, drinks and desserts in order', () => {
+  const headings = document.querySelectorAll('main section h2')
+  expect(Array.from(headings, heading => heading.textContent)).toEqual(['Tacos', 'Drinks', 'Desserts'])
+})
+
+it.each([
+  ['Drinks', ['Watermelon Agua Fresca', 'Horchata', 'Hibiscus Tea', 'Mexican Limeade']],
+  ['Desserts', ['Churros', 'Caramel Flan', 'Tres Leches Cake', 'Mango Paleta']],
+] as const)('shows four described items in %s', (category, names) => {
+  const rows = document.querySelectorAll(`main [aria-label="${category}"] li`)
+  expect(Array.from(rows, row => row.querySelector('h3')?.textContent)).toEqual(names)
+  for (const row of rows) {
+    expect(row.querySelector('.ingredients')?.textContent).toMatch(/\S/)
+    expect(row.querySelector('p')?.textContent).toMatch(/^\$\d+\.\d{2}$/)
+  }
+})
+
+it('pairs each drink and dessert with its own local photo and description', () => {
+  const photos = import.meta.glob(['/public/drinks/*.webp', '/public/desserts/*.webp'])
+  const rows = document.querySelectorAll('main section:not([aria-label="Tacos"]) li')
+  const paths = Array.from(rows, row => {
+    const image = row.querySelector('img')!
+    expect(image.alt).toBe(row.querySelector('.ingredients')?.textContent)
+    const path = '/public' + image.getAttribute('src')
+    expect(photos).toHaveProperty([path])
+    return path
+  })
+  expect(new Set(paths).size).toBe(8)
 })
 
 it('shows the truck and location map in About after the menu', () => {
