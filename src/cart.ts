@@ -1,3 +1,11 @@
+import './cart.css'
+import {
+  attachQuantityStepperHandlers,
+  collectQuantitySteppers,
+  failQuantityControls,
+  restoreQuantitySteppers,
+} from './cart-controls.js'
+
 export interface CartCatalogEntry {
   id: string
   name: string
@@ -176,4 +184,21 @@ export function createCart(
     save,
     summary,
   }
+}
+
+export function setupCart(
+  root: HTMLElement,
+  special: CartCatalogEntry,
+  tacos: readonly CartCatalogEntry[],
+  drinks: readonly CartCatalogEntry[],
+  desserts: readonly CartCatalogEntry[],
+) {
+  const cart = createCart([special, ...tacos, ...drinks, ...desserts])
+  const steppers = collectQuantitySteppers(root)
+  restoreQuantitySteppers(cart, steppers)
+  if (cart.unavailable) {
+    failQuantityControls(root, steppers, false)
+    return
+  }
+  attachQuantityStepperHandlers(cart, root, steppers)
 }

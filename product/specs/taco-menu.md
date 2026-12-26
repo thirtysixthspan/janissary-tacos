@@ -22,6 +22,10 @@ The menu labels the amounts as sample prices per taco in US dollars. Potato & Eg
 
 Sample drink prices are $3.50 each for Watermelon Agua Fresca and Horchata and $3.00 each for Hibiscus Tea and Mexican Limeade. Sample dessert prices per serving are $4.00 for Churros, $4.50 for Caramel Flan, $5.00 for Tres Leches Cake and $3.00 for Mango Paleta.
 
+### Quantities
+
+Every menu item, including El Suplex, shows a quantity control below its description with a decrease button, a visible count and an increase button. Quantities run from 0 to 10: the count stays visible at both limits, decrease is disabled at zero and increase is disabled at ten. Changing a quantity saves it immediately, and a quantity of zero removes the item from the saved selections while its control remains at zero. On load, saved quantities are restored at current prices, while unknown or invalid saved entries start at zero. If saved selections cannot be read or changed, every quantity control is disabled, the counts keep their last saved values, and the page shows “Cart unavailable. Please call ahead to order.” at the top of the menu while the rest of the page stays usable.
+
 ### Cart summary
 
 Each selected item appears once in the cart summary, and its quantity is counted once toward the item count and totals. An item whose price cannot be read is not counted in the cart, and the cart is unavailable. The cart's quantities and unavailable status are read from the cart, and quantities change only by saving a replacement. A saved replacement containing an unknown item or an invalid quantity is rejected whole, leaving the stored record and current quantities unchanged even when a valid entry comes first. A candidate that is not a record is likewise rejected whole, leaving the stored record and current quantities unchanged.

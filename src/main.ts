@@ -3,6 +3,17 @@ import './special.css'
 import { special, tacos } from './tacos.js'
 import { drinks, desserts } from './refreshments.js'
 import { reviewsSection, setupReviews } from './reviews.js'
+import { setupCart } from './cart.js'
+
+function quantityControl(item: { id: string; name: string }) {
+  return `
+    <div class="quantity-control" data-item-id="${item.id}">
+      <button type="button" class="quantity-decrease" aria-label="Decrease ${item.name} quantity" disabled>−</button>
+      <span class="quantity-count" aria-live="polite" aria-atomic="true">0</span>
+      <button type="button" class="quantity-increase" aria-label="Increase ${item.name} quantity">+</button>
+    </div>
+  `
+}
 
 function menuSection(title: string, serving: string, items: typeof tacos) {
   return `
@@ -17,6 +28,7 @@ function menuSection(title: string, serving: string, items: typeof tacos) {
               <h3>${item.name}</h3>
               <p>${item.price}</p>
               <p class="ingredients">${item.alt}</p>
+              ${quantityControl(item)}
             </div>
           </li>
         `).join('')}
@@ -43,6 +55,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <h3>${special.name}</h3>
     <p>${special.price} per taco</p>
     <p>Smoked brisket, salsa roja, queso fresco, salsa verde and cilantro on a toasted corn tortilla.</p>
+    ${quantityControl(special)}
   </div>
   <div class="luchador">
     <p lang="es">¡Está de rechupete!</p>
@@ -87,3 +100,4 @@ ${reviewsSection}
 `
 
 setupReviews(document.querySelector<HTMLElement>('.reviews')!)
+setupCart(document.querySelector<HTMLElement>('#app')!, special, tacos, drinks, desserts)

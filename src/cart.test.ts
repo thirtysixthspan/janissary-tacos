@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createCart } from './cart.js'
 import { desserts, drinks } from './refreshments.js'
 import { special, tacos } from './tacos.js'
@@ -549,5 +549,255 @@ describe('requirement 8: tabs', () => {
     expect(reloaded.quantities).toEqual({ 'b-item': 2 })
     expect(first.quantities).toEqual({ 'a-item': 1 })
     expect(stale.quantities).toEqual({ 'b-item': 2 })
+  })
+})
+
+describe('quantity controls on the page', () => {
+  const pageItems = [special, ...tacos, ...drinks, ...desserts]
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    document.body.replaceChildren()
+    window.localStorage.clear()
+  })
+
+  async function loadPage() {
+    vi.resetModules()
+    document.body.innerHTML = '<div id="app"></div>'
+    await import('./main.js')
+  }
+
+  function stepperFor(id: string) {
+    return document.querySelector<HTMLElement>(`[data-item-id="${id}"]`)!
+  }
+
+  function quantityFor(id: string) {
+    return stepperFor(id).querySelector('.quantity-count')!.textContent
+  }
+
+  function decreaseFor(id: string) {
+    return stepperFor(id).querySelector<HTMLButtonElement>('.quantity-decrease')!
+  }
+
+  function increaseFor(id: string) {
+    return stepperFor(id).querySelector<HTMLButtonElement>('.quantity-increase')!
+  }
+
+  function storedQuantities() {
+    const raw = window.localStorage.getItem('jts-cart')
+    return raw === null ? null : JSON.parse(raw)
+  }
+
+  it('requirement 1: renders a stepper below the description of all 19 items', async () => {
+    await loadPage()
+
+    const wrappers = document.querySelectorAll('[data-item-id]')
+    expect(Array.from(wrappers, wrapper => wrapper.getAttribute('data-item-id')))
+      .toEqual(pageItems.map(item => item.id))
+
+    const specialSection = document.querySelector('.special')!
+    expect(specialSection.textContent).toContain('$7.50 per taco')
+    const specialWrapper = stepperFor('el-suplex')
+    const specialDescription = specialWrapper.parentElement!.querySelectorAll('p')[1]
+    expect(specialDescription.textContent)
+      .toContain('Smoked brisket, salsa roja, queso fresco, salsa verde and cilantro')
+    expect(specialDescription.compareDocumentPosition(specialWrapper) & Node.DOCUMENT_POSITION_FOLLOWING)
+      .toBeTruthy()
+
+    for (const item of [...tacos, ...drinks, ...desserts]) {
+      const wrapper = stepperFor(item.id)
+      const description = wrapper.parentElement!.querySelector('.ingredients')!
+      expect(description.textContent).toBe(item.alt)
+      expect(description.compareDocumentPosition(wrapper) & Node.DOCUMENT_POSITION_FOLLOWING)
+        .toBeTruthy()
+    }
+  })
+
+  it('requirement 5: uses exact accessible names and a polite atomic count on native buttons', async () => {
+    await loadPage()
+
+    for (const item of pageItems) {
+      const decrease = decreaseFor(item.id)
+      const increase = increaseFor(item.id)
+      const count = stepperFor(item.id).querySelector('.quantity-count')!
+      expect(decrease.getAttribute('type')).toBe('button')
+      expect(increase.getAttribute('type')).toBe('button')
+      expect(decrease.getAttribute('aria-label')).toBe(`Decrease ${item.name} quantity`)
+      expect(increase.getAttribute('aria-label')).toBe(`Increase ${item.name} quantity`)
+      expect(count.getAttribute('aria-live')).toBe('polite')
+      expect(count.getAttribute('aria-atomic')).toBe('true')
+      expect(count.textContent).toBe('0')
+    }
+
+    increaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('1')
+  })
+
+  it('requirements 2 and 3: saves immediately, removes at zero and stops at both limits', async () => {
+    await loadPage()
+
+    increaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+    expect(decreaseFor('al-pastor').disabled).toBe(false)
+
+    increaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('2')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 2 })
+
+    decreaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+
+    decreaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('0')
+    expect(storedQuantities()).toEqual({})
+    expect(stepperFor('al-pastor')).not.toBeNull()
+    expect(decreaseFor('al-pastor').disabled).toBe(true)
+
+    decreaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('0')
+    expect(storedQuantities()).toEqual({})
+
+    for (let index = 0; index < 10; index++) {
+      increaseFor('horchata').click()
+    }
+    expect(quantityFor('horchata')).toBe('10')
+    expect(storedQuantities()).toEqual({ horchata: 10 })
+    expect(increaseFor('horchata').disabled).toBe(true)
+    expect(decreaseFor('horchata').disabled).toBe(false)
+
+    increaseFor('horchata').click()
+    expect(quantityFor('horchata')).toBe('10')
+    expect(storedQuantities()).toEqual({ horchata: 10 })
+  })
+
+  it('requirement 4: restores valid saved quantities and shows rejected entries as zero', async () => {
+    window.localStorage.setItem('jts-cart', JSON.stringify({
+      'el-suplex': 10,
+      'al-pastor': 2,
+      horchata: 1,
+      'unknown-item': 3,
+      'carne-asada': -1,
+      carnitas: 1.5,
+      birria: 11,
+      'pollo-asado': 0,
+      'baja-fish': '2',
+    }))
+    await loadPage()
+
+    expect(quantityFor('el-suplex')).toBe('10')
+    expect(increaseFor('el-suplex').disabled).toBe(true)
+    expect(decreaseFor('el-suplex').disabled).toBe(false)
+    expect(quantityFor('al-pastor')).toBe('2')
+    expect(decreaseFor('al-pastor').disabled).toBe(false)
+    expect(increaseFor('al-pastor').disabled).toBe(false)
+    expect(quantityFor('horchata')).toBe('1')
+
+    for (const id of ['carne-asada', 'carnitas', 'birria', 'pollo-asado', 'baja-fish']) {
+      expect(quantityFor(id)).toBe('0')
+      expect(decreaseFor(id).disabled).toBe(true)
+      expect(increaseFor(id).disabled).toBe(false)
+    }
+
+    const alPastorRow = Array.from(document.querySelectorAll('main [aria-label="Tacos"] li'))
+      .find(row => row.querySelector('h3')?.textContent === 'Al Pastor')!
+    expect(alPastorRow.querySelector('p')?.textContent).toBe('$4.00')
+    expect(document.querySelector('.special')!.textContent).toContain('$7.50 per taco')
+  })
+
+  it('requirement 6: disables every stepper and shows the call-ahead message on a load failure', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('get failed')
+    })
+    await loadPage()
+
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.quantity-control button')
+    expect(buttons.length).toBe(38)
+    expect(Array.from(buttons, button => button.disabled)).toEqual(Array(38).fill(true))
+    for (const item of pageItems) {
+      expect(quantityFor(item.id)).toBe('0')
+    }
+
+    const messages = document.querySelectorAll('.cart-unavailable')
+    expect(messages.length).toBe(1)
+    const message = messages[0] as HTMLElement
+    expect(message.textContent).toBe('Cart unavailable. Please call ahead to order.')
+    expect(message.parentElement?.tagName).toBe('MAIN')
+    expect(document.querySelector('main')!.firstElementChild).toBe(message)
+    expect(message.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).not.toBe(message)
+
+    expect(document.querySelector<HTMLButtonElement>('[aria-label="Previous review"]')!.disabled).toBe(false)
+    expect(document.querySelector<HTMLButtonElement>('[aria-label="Next review"]')!.disabled).toBe(false)
+  })
+
+  it('requirement 6: keeps the last saved quantity and focuses the message on a write failure', async () => {
+    await loadPage()
+    increaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('set failed')
+    })
+    increaseFor('al-pastor').click()
+
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.quantity-control button')
+    expect(buttons.length).toBe(38)
+    expect(Array.from(buttons, button => button.disabled)).toEqual(Array(38).fill(true))
+
+    const messages = document.querySelectorAll('.cart-unavailable')
+    expect(messages.length).toBe(1)
+    const message = messages[0] as HTMLElement
+    expect(message.textContent).toBe('Cart unavailable. Please call ahead to order.')
+    expect(document.querySelector('main')!.firstElementChild).toBe(message)
+    expect(document.activeElement).toBe(message)
+
+    expect(document.querySelector<HTMLButtonElement>('[aria-label="Previous review"]')!.disabled).toBe(false)
+    expect(document.querySelector<HTMLButtonElement>('[aria-label="Next review"]')!.disabled).toBe(false)
+  })
+
+  it('requirement 7: keeps this tab counts after an external change until reload', async () => {
+    await loadPage()
+    increaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('1')
+
+    window.localStorage.setItem('jts-cart', JSON.stringify({ 'al-pastor': 5, horchata: 3 }))
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(quantityFor('horchata')).toBe('0')
+
+    await loadPage()
+    expect(quantityFor('al-pastor')).toBe('5')
+    expect(quantityFor('horchata')).toBe('3')
+  })
+
+  it('requirement 8: keeps sample labels, unit prices and the current review after a change', async () => {
+    await loadPage()
+
+    document.querySelector<HTMLButtonElement>('[aria-label="Next review"]')!.click()
+    const position = document.querySelector('.reviews [aria-live="polite"]')!
+    const firstQuote = document.querySelector('.reviews blockquote')!.textContent
+    expect(position.textContent).toBe('2 of 12')
+
+    increaseFor('al-pastor').click()
+    increaseFor('al-pastor').click()
+    expect(quantityFor('al-pastor')).toBe('2')
+
+    expect(Array.from(document.querySelectorAll('main section > p'), label => label.textContent))
+      .toEqual([
+        'Sample prices per taco',
+        'Sample prices per drink',
+        'Sample prices per serving',
+      ])
+    const alPastorRow = Array.from(document.querySelectorAll('main [aria-label="Tacos"] li'))
+      .find(row => row.querySelector('h3')?.textContent === 'Al Pastor')!
+    expect(alPastorRow.querySelector('p')?.textContent).toBe('$4.00')
+    expect(document.querySelector('.special')!.textContent).toContain('$7.50 per taco')
+
+    expect(position.textContent).toBe('2 of 12')
+    expect(document.querySelector('.reviews blockquote')!.textContent).toBe(firstQuote)
   })
 })

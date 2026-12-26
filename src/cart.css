@@ -1,0 +1,58 @@
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+
+  button {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border: 2px solid;
+    border-radius: 50%;
+    color: inherit;
+    background: transparent;
+    font: 700 1.5rem/1 system-ui, sans-serif;
+    cursor: pointer;
+
+    &:hover {
+      background: #fffaf0;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #392317;
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+  }
+
+  .quantity-count {
+    min-width: 1.5ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+}
+
+.cart-unavailable {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #a42618;
+  color: #fff6dc;
+  font-weight: 700;
+
+  &:focus-visible {
+    outline: 3px solid #392317;
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 740px) {
+  .special .quantity-control {
+    justify-content: center;
+  }
+}
