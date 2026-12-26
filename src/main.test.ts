@@ -19,8 +19,30 @@ it("introduces JT's and its South Austin location in the page banner", () => {
   expect(address?.textContent).toContain('South Austin, Texas')
 })
 
+it('features El Suplex between the banner and menu', () => {
+  const special = document.querySelector('header + section:has(+ main)')!
+  expect(special.querySelector('h2')?.textContent).toBe("Today's Special")
+  expect(special.querySelector('h3')?.textContent).toBe('El Suplex')
+  expect(special.textContent).toContain('Smoked brisket, salsa roja, queso fresco, salsa verde and cilantro')
+})
+
+it('shows the special taco and the masked wrestler with descriptive alternatives', () => {
+  const images = document.querySelectorAll<HTMLImageElement>('header + section img')
+  expect(Array.from(images, image => [image.getAttribute('src'), image.alt])).toEqual([
+    ['/suplex.webp', expect.stringMatching(/brisket taco.*salsa/)],
+    ['/luchador.webp', expect.stringMatching(/lucha libre wrestler.*holds a taco/)],
+  ])
+  const artwork = import.meta.glob('/public/*.webp')
+  expect(artwork).toHaveProperty(['/public/suplex.webp'])
+  expect(artwork).toHaveProperty(['/public/luchador.webp'])
+})
+
+it('shows the wrestler’s Spanish compliment in the speech bubble', () => {
+  expect(document.querySelector('header + section [lang="es"]')?.textContent).toBe('¡Está de rechupete!')
+})
+
 it('lists each taco with its individual price below the banner', () => {
-  const items = document.querySelectorAll('header + main [aria-label="Tacos"] li')
+  const items = document.querySelectorAll('main [aria-label="Tacos"] li')
   const menu = Array.from(items, item => [
     item.querySelector('h3')?.textContent,
     item.querySelector('p')?.textContent,

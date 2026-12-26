@@ -4,6 +4,10 @@
 
 The menu offers Al Pastor, Carne Asada, Carnitas, Birria, Pollo Asado, Baja Fish, Chipotle Shrimp, Mushroom & Poblano, Potato & Egg, and Black Bean & Sweet Potato.
 
+### Today's Special
+
+El Suplex features smoked brisket, salsa roja, queso fresco, salsa verde and cilantro on a toasted corn tortilla. It appears above the three regular menu sections.
+
 ### Drinks and desserts
 
 Drinks include Watermelon Agua Fresca, Horchata, Hibiscus Tea and Mexican Limeade. Desserts include Churros, Caramel Flan, Tres Leches Cake and Mango Paleta.
