@@ -1,3 +1,8 @@
 <!-- This file is for maintaining work items tied to a pull request and lives on a pull request's own branch while that pull request is open. It should be empty on master, holding no more than this comment and the heading. Accepts Problem Items, Change Items, and Work Items; format: ai/guidelines/backlog.md. -->
 
 # pull-request
+
+* Tests for the quantity maximum import maxQuantity from the code under test, so changing that maximum passes every one of them.
+Severity: 5/10, Risk: 4/10
+This misses *Rejects a wrong implementation*. In `src/cart.test.ts`, "keeps valid entries including boundaries and skips each invalid entry individually", "rejects an invalid candidate wholesale without writing or changing quantities", "requirements 2 and 3: saves immediately, removes at zero and stops at both limits" and "requirement 4: restores valid saved quantities and shows rejected entries as zero" now seed quantities and expectations with the imported `maxQuantity`, `maxQuantity + 1` and `String(maxQuantity)` instead of literal 10 and 11, while `src/cart.ts` defines `export const maxQuantity = 10` used by `isValidQuantity` and `src/cart-controls.ts` uses that same imported constant in `updateQuantityStepper` and `changeStepperQuantity`. Changing `maxQuantity` to 9 or 11 moves the stored boundary inputs, expected quantities, click-loop count and disabled expectations together, so all four tests still pass although the limit is no longer 10.
+Lowering the maximum would silently reject stored quantity-10 entries on load and cap the steppers below the intended limit while the suite stays green, and raising it would admit quantities intended to be rejected.
