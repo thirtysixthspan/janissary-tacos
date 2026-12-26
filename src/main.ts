@@ -1,5 +1,6 @@
 import './style.css'
 import { tacos } from './tacos.js'
+import { reviewsSection, setupReviews } from './reviews.js'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 <header class="truck-banner">
@@ -47,4 +48,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     </div>
   </div>
 </section>
+
+${reviewsSection}
 `
+
+setupReviews(document.querySelector<HTMLElement>('.reviews')!)
