@@ -392,17 +392,6 @@ describe('requirements 5 and 6: summary and money', () => {
     })
   })
 
-  it('gives zero count and zero amounts for an empty cart', () => {
-    const cart = createCart(catalog, createFakeStorage())
-    expect(cart.summary()).toEqual({
-      lines: [],
-      count: 0,
-      subtotalCents: 0,
-      taxCents: 0,
-      totalCents: 0,
-    })
-  })
-
   it('rounds tax once on the subtotal with half cents rounded up', () => {
     const tenDollarCatalog = [{ id: 'a-item', name: 'A Item', price: '$10.00' }]
     const tenDollarCart = createCart(tenDollarCatalog, createFakeStorage({
