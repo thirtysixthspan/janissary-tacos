@@ -557,6 +557,8 @@ describe('quantity controls on the page', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
     document.body.replaceChildren()
     window.localStorage.clear()
   })
@@ -586,6 +588,37 @@ describe('quantity controls on the page', () => {
   function storedQuantities() {
     const raw = window.localStorage.getItem('jts-cart')
     return raw === null ? null : JSON.parse(raw)
+  }
+
+  function stubDialog() {
+    const calls = { showModal: 0, close: 0 }
+    const prototype = HTMLDialogElement.prototype as unknown as Record<string, unknown>
+    prototype.showModal = function (this: HTMLDialogElement) {
+      calls.showModal += 1
+      this.open = true
+    }
+    prototype.close = function (this: HTMLDialogElement) {
+      calls.close += 1
+      this.open = false
+      this.dispatchEvent(new Event('close'))
+    }
+    return calls
+  }
+
+  function cartButton() {
+    return document.querySelector<HTMLButtonElement>('.cart-button')!
+  }
+
+  function cartDialog() {
+    return document.querySelector<HTMLDialogElement>('.cart-dialog')!
+  }
+
+  function dialogLines() {
+    return Array.from(document.querySelectorAll('.cart-line'), line => [
+      line.querySelector('.cart-line-name')!.textContent,
+      line.querySelector('.cart-line-quantity')!.textContent,
+      line.querySelector('.cart-line-total')!.textContent,
+    ])
   }
 
   it('requirement 1: renders a stepper below the description of all 19 items', async () => {
@@ -805,5 +838,209 @@ describe('quantity controls on the page', () => {
 
     expect(position.textContent).toBe('2 of 12')
     expect(document.querySelector('.reviews blockquote')!.textContent).toBe(firstQuote)
+  })
+
+  it('checkout requirement 4: opens an empty cart with zero totals and disabled Pay now', async () => {
+    const calls = stubDialog()
+    await loadPage()
+
+    expect(cartButton().hidden).toBe(false)
+    expect(cartButton().getAttribute('aria-label')).toBe('Checkout cart, 0 items')
+    expect(document.querySelector('.cart-count')!.textContent).toBe('0')
+
+    cartButton().click()
+
+    expect(calls.showModal).toBe(1)
+    expect(cartDialog().open).toBe(true)
+    const heading = document.querySelector<HTMLElement>('.cart-dialog-heading')!
+    expect(heading.textContent).toBe('Checkout cart')
+    expect(heading.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(heading)
+    expect(dialogLines()).toEqual([])
+    const empty = document.querySelector<HTMLElement>('.cart-empty')!
+    expect(empty.textContent).toBe('Your cart is empty.')
+    expect(empty.hidden).toBe(false)
+    expect(document.querySelector('.cart-subtotal')!.textContent).toBe('$0.00')
+    expect(document.querySelector('.cart-tax')!.textContent).toBe('$0.00')
+    expect(document.querySelector('.cart-total')!.textContent).toBe('$0.00')
+    expect(document.querySelector<HTMLButtonElement>('.cart-cancel')!.textContent).toBe('Cancel')
+    expect(document.querySelector<HTMLButtonElement>('.cart-cancel')!.disabled).toBe(false)
+    expect(document.querySelector<HTMLButtonElement>('.cart-pay-now')!.textContent).toBe('Pay now')
+    expect(document.querySelector<HTMLButtonElement>('.cart-pay-now')!.disabled).toBe(true)
+    expect(document.querySelector<HTMLButtonElement>('.cart-close')!.hidden).toBe(true)
+  })
+
+  it('checkout requirements 1 to 3: lists selections in page order with labels, totals and icon count', async () => {
+    const calls = stubDialog()
+    await loadPage()
+
+    increaseFor('al-pastor').click()
+    increaseFor('al-pastor').click()
+    increaseFor('el-suplex').click()
+
+    expect(document.querySelector('.cart-count')!.textContent).toBe('3')
+    expect(cartButton().getAttribute('aria-label')).toBe('Checkout cart, 3 items')
+
+    cartButton().click()
+    expect(calls.showModal).toBe(1)
+    expect(cartDialog().open).toBe(true)
+    expect(dialogLines()).toEqual([
+      ['El Suplex', '1', '$7.50'],
+      ['Al Pastor', '2', '$8.00'],
+    ])
+    expect(document.querySelector('.cart-dialog')!.textContent).toContain('Subtotal')
+    expect(document.querySelector('.cart-dialog')!.textContent).toContain('Sample tax (8.25%)')
+    expect(document.querySelector('.cart-dialog')!.textContent).toContain('Total')
+    expect(document.querySelector('.cart-subtotal')!.textContent).toBe('$15.50')
+    expect(document.querySelector('.cart-tax')!.textContent).toBe('$1.28')
+    expect(document.querySelector('.cart-total')!.textContent).toBe('$16.78')
+    expect(document.querySelector<HTMLButtonElement>('.cart-pay-now')!.disabled).toBe(false)
+    expect(document.querySelector<HTMLElement>('.cart-empty')!.hidden).toBe(true)
+
+    cartDialog().close()
+    increaseFor('horchata').click()
+    cartButton().click()
+    expect(dialogLines()).toEqual([
+      ['El Suplex', '1', '$7.50'],
+      ['Al Pastor', '2', '$8.00'],
+      ['Horchata', '1', '$3.50'],
+    ])
+    expect(document.querySelector('.cart-count')!.textContent).toBe('4')
+  })
+
+  it('checkout requirements 5 to 7: Pay now is inert, a simulated Escape close preserves selections and Cancel clears through reload', async () => {
+    const calls = stubDialog()
+    await loadPage()
+    increaseFor('al-pastor').click()
+    increaseFor('al-pastor').click()
+    increaseFor('el-suplex').click()
+
+    cartButton().click()
+    document.querySelector<HTMLButtonElement>('.cart-pay-now')!.click()
+    expect(cartDialog().open).toBe(true)
+    expect(calls.close).toBe(0)
+    expect(quantityFor('al-pastor')).toBe('2')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 2, 'el-suplex': 1 })
+    expect(document.querySelector('.cart-count')!.textContent).toBe('3')
+
+    cartDialog().close()
+    expect(cartDialog().open).toBe(false)
+    expect(document.activeElement).toBe(cartButton())
+    expect(quantityFor('al-pastor')).toBe('2')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 2, 'el-suplex': 1 })
+
+    cartButton().click()
+    document.querySelector<HTMLButtonElement>('.cart-cancel')!.click()
+    expect(cartDialog().open).toBe(false)
+    expect(document.activeElement).toBe(cartButton())
+    expect(document.querySelector('.cart-count')!.textContent).toBe('0')
+    expect(cartButton().getAttribute('aria-label')).toBe('Checkout cart, 0 items')
+
+    for (const item of pageItems) {
+      expect(quantityFor(item.id)).toBe('0')
+    }
+    expect(storedQuantities()).toEqual({})
+
+    await loadPage()
+    expect(quantityFor('al-pastor')).toBe('0')
+    expect(document.querySelector('.cart-count')!.textContent).toBe('0')
+    cartButton().click()
+    expect(dialogLines()).toEqual([])
+    expect(document.querySelector<HTMLElement>('.cart-empty')!.hidden).toBe(false)
+  })
+
+  it('checkout requirements 8 and 9: a failed Cancel stays open on Close and Close dismisses to the page message', async () => {
+    const calls = stubDialog()
+    await loadPage()
+    increaseFor('al-pastor').click()
+    cartButton().click()
+    expect(cartDialog().open).toBe(true)
+
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('set failed')
+    })
+    document.querySelector<HTMLButtonElement>('.cart-cancel')!.click()
+
+    expect(cartDialog().open).toBe(true)
+    expect(calls.close).toBe(0)
+    const dialogMessage = document.querySelector<HTMLElement>('.cart-dialog-unavailable')!
+    expect(dialogMessage.hidden).toBe(false)
+    expect(dialogMessage.textContent).toBe('Cart unavailable. Please call ahead to order.')
+    const closeButton = document.querySelector<HTMLButtonElement>('.cart-close')!
+    expect(closeButton.hidden).toBe(false)
+    expect(document.activeElement).toBe(closeButton)
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+    expect(cartButton().hidden).toBe(true)
+
+    const pageMessages = document.querySelectorAll('.cart-unavailable')
+    expect(pageMessages.length).toBe(1)
+    const pageMessage = pageMessages[0] as HTMLElement
+    expect(document.querySelector('main')!.firstElementChild).toBe(pageMessage)
+    expect(pageMessage.getAttribute('tabindex')).toBe('-1')
+
+    closeButton.click()
+    expect(cartDialog().open).toBe(false)
+    expect(document.activeElement).toBe(pageMessage)
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+  })
+
+  it('checkout requirement 9: a simulated Escape close after a failed Cancel returns focus to the page message', async () => {
+    stubDialog()
+    await loadPage()
+    increaseFor('al-pastor').click()
+    cartButton().click()
+
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('set failed')
+    })
+    document.querySelector<HTMLButtonElement>('.cart-cancel')!.click()
+    expect(cartDialog().open).toBe(true)
+
+    cartDialog().close()
+
+    const pageMessage = document.querySelector<HTMLElement>('.cart-unavailable')!
+    expect(document.activeElement).toBe(pageMessage)
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
+  })
+
+  it('checkout requirement 10: a load failure replaces the icon with one page message and the dialog cannot newly open', async () => {
+    const calls = stubDialog()
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('get failed')
+    })
+    await loadPage()
+
+    expect(cartButton().hidden).toBe(true)
+    const pageMessages = document.querySelectorAll('.cart-unavailable')
+    expect(pageMessages.length).toBe(1)
+    expect((pageMessages[0] as HTMLElement).textContent)
+      .toBe('Cart unavailable. Please call ahead to order.')
+    expect(document.querySelector('main')!.firstElementChild).toBe(pageMessages[0])
+
+    cartButton().click()
+    expect(calls.showModal).toBe(0)
+    expect(cartDialog().open).toBe(false)
+  })
+
+  it('checkout requirement 10: a stepper write failure replaces the icon with the single page message', async () => {
+    stubDialog()
+    await loadPage()
+    increaseFor('al-pastor').click()
+    expect(cartButton().hidden).toBe(false)
+
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('set failed')
+    })
+    increaseFor('al-pastor').click()
+
+    expect(cartButton().hidden).toBe(true)
+    expect(document.querySelectorAll('.cart-unavailable').length).toBe(1)
+    expect(document.querySelector<HTMLElement>('.cart-unavailable')!.textContent)
+      .toBe('Cart unavailable. Please call ahead to order.')
+    expect(quantityFor('al-pastor')).toBe('1')
+    expect(document.activeElement).toBe(document.querySelector('.cart-unavailable'))
   })
 })

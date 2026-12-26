@@ -6,6 +6,7 @@ import {
   failQuantityControls,
   restoreQuantitySteppers,
 } from './cart-controls.js'
+import { setupCartDialog } from './cart-dialog.js'
 
 export function setupCart(
   root: HTMLElement,
@@ -17,9 +18,12 @@ export function setupCart(
   const cart = createCart([special, ...tacos, ...drinks, ...desserts])
   const steppers = collectQuantitySteppers(root)
   restoreQuantitySteppers(cart, steppers)
+  const updateCartIcon = setupCartDialog(cart, root, steppers)
+  updateCartIcon()
   if (cart.unavailable) {
     failQuantityControls(root, steppers, false)
+    updateCartIcon()
     return
   }
-  attachQuantityStepperHandlers(cart, root, steppers)
+  attachQuantityStepperHandlers(cart, root, steppers, updateCartIcon)
 }

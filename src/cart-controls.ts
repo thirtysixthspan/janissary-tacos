@@ -72,6 +72,7 @@ function changeStepperQuantity(
   steppers: readonly QuantityStepper[],
   stepper: QuantityStepper,
   delta: number,
+  onQuantityChange?: () => void,
 ) {
   const quantity = (cart.quantities[stepper.id] ?? 0) + delta
   if (quantity < 0 || quantity > maxQuantity) {
@@ -79,9 +80,11 @@ function changeStepperQuantity(
   }
   if (!cart.save({ ...cart.quantities, [stepper.id]: quantity })) {
     failQuantityControls(root, steppers, true)
+    onQuantityChange?.()
     return
   }
   updateQuantityStepper(stepper, cart.quantities[stepper.id] ?? 0)
+  onQuantityChange?.()
   const activated = delta < 0 ? stepper.decrease : stepper.increase
   const sibling = delta < 0 ? stepper.increase : stepper.decrease
   if (activated.disabled && !sibling.disabled) {
@@ -93,13 +96,14 @@ export function attachQuantityStepperHandlers(
   cart: Cart,
   root: HTMLElement,
   steppers: readonly QuantityStepper[],
+  onQuantityChange?: () => void,
 ) {
   for (const stepper of steppers) {
     stepper.decrease.addEventListener('click', () => {
-      changeStepperQuantity(cart, root, steppers, stepper, -1)
+      changeStepperQuantity(cart, root, steppers, stepper, -1, onQuantityChange)
     })
     stepper.increase.addEventListener('click', () => {
-      changeStepperQuantity(cart, root, steppers, stepper, 1)
+      changeStepperQuantity(cart, root, steppers, stepper, 1, onQuantityChange)
     })
   }
 }
