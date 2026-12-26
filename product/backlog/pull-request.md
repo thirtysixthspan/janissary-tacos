@@ -2,12 +2,6 @@
 
 # pull-request
 
-* Reaching a quantity limit with the keyboard disables the focused stepper button and drops focus to the body instead of leaving it on a usable control.
-Severity: 4/10, Risk: 4/10
-The stepper buttons rendered by quantityControl in src/main.ts are native buttons, and changeStepperQuantity in src/cart-controls.ts updates the activated stepper through updateQuantityStepper, which sets decrease.disabled at quantity 0 and increase.disabled at quantity 10 on the very button a keyboard user just pressed, with no code moving focus elsewhere (contrast failQuantityControls in the same file, which focuses the unavailable message on a failed save). product/specs/taco-menu.md's Quantities section prescribes "decrease is disabled at zero and increase is disabled at ten", so the defect is the missing focus disposition, not the disabled state itself. src/cart.test.ts covers the limits by clicking increase and decrease to 0 and 10 and asserting counts, stored quantities and disabled flags, and it asserts document.activeElement only for the write-failure message, so no case checks where focus lands after keyboard activation reaches a limit.
-A keyboard or screen-reader user who removes an item by stepping from 1 to 0, or maxes one at 10, loses their place in a 38-button menu and must tab back from the top of the page to continue ordering, which makes the ordinary remove-an-item path repeatedly costly for exactly the users the native buttons and live counts are meant to serve.
-
-
 * The quantity controls hardcode the maximum quantity instead of sharing the cart core's named limit.
 Severity: 3/10, Risk: 2/10
 In `src/cart.ts`, the module-private `maxQuantity = 10` is the limit `isValidQuantity` applies when loading and saving quantities. In `src/cart-controls.ts`, `updateQuantityStepper` disables the increase button at the literal `quantity === 10` and `changeStepperQuantity` returns early at the literal `quantity > 10`, with no reference to the core limit. `src/cart.test.ts` pins the two sides separately, with core cases rejecting quantity 11 on load and save and page cases asserting increase is disabled at a displayed 10, but nothing ties the controls' 10 to the core's `maxQuantity`, so one limit is maintained as two unrelated literals in two modules.

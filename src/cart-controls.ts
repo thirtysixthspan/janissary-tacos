@@ -82,6 +82,11 @@ function changeStepperQuantity(
     return
   }
   updateQuantityStepper(stepper, cart.quantities[stepper.id] ?? 0)
+  const activated = delta < 0 ? stepper.decrease : stepper.increase
+  const sibling = delta < 0 ? stepper.increase : stepper.decrease
+  if (activated.disabled && !sibling.disabled) {
+    sibling.focus()
+  }
 }
 
 export function attachQuantityStepperHandlers(

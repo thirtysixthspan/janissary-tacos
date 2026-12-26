@@ -636,10 +636,12 @@ describe('quantity controls on the page', () => {
   it('requirements 2 and 3: saves immediately, removes at zero and stops at both limits', async () => {
     await loadPage()
 
+    increaseFor('al-pastor').focus()
     increaseFor('al-pastor').click()
     expect(quantityFor('al-pastor')).toBe('1')
     expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
     expect(decreaseFor('al-pastor').disabled).toBe(false)
+    expect(document.activeElement).toBe(increaseFor('al-pastor'))
 
     increaseFor('al-pastor').click()
     expect(quantityFor('al-pastor')).toBe('2')
@@ -649,16 +651,19 @@ describe('quantity controls on the page', () => {
     expect(quantityFor('al-pastor')).toBe('1')
     expect(storedQuantities()).toEqual({ 'al-pastor': 1 })
 
+    decreaseFor('al-pastor').focus()
     decreaseFor('al-pastor').click()
     expect(quantityFor('al-pastor')).toBe('0')
     expect(storedQuantities()).toEqual({})
     expect(stepperFor('al-pastor')).not.toBeNull()
     expect(decreaseFor('al-pastor').disabled).toBe(true)
+    expect(document.activeElement).toBe(increaseFor('al-pastor'))
 
     decreaseFor('al-pastor').click()
     expect(quantityFor('al-pastor')).toBe('0')
     expect(storedQuantities()).toEqual({})
 
+    increaseFor('horchata').focus()
     for (let index = 0; index < 10; index++) {
       increaseFor('horchata').click()
     }
@@ -666,6 +671,7 @@ describe('quantity controls on the page', () => {
     expect(storedQuantities()).toEqual({ horchata: 10 })
     expect(increaseFor('horchata').disabled).toBe(true)
     expect(decreaseFor('horchata').disabled).toBe(false)
+    expect(document.activeElement).toBe(decreaseFor('horchata'))
 
     increaseFor('horchata').click()
     expect(quantityFor('horchata')).toBe('10')
