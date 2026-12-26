@@ -190,6 +190,33 @@ describe('requirement 4: save path', () => {
     expect(cart.quantities).toEqual({ 'a-item': 2 })
     expect(cart.summary().count).toBe(2)
   })
+
+  it('declares quantities and unavailable readonly on the Cart interface', () => {
+    const storage = createFakeStorage()
+    const cart = createCart(catalog, storage)
+    expect(cart.save({ 'a-item': 2 })).toBe(true)
+
+    const writableCart = cart as {
+      quantities: Record<string, number>
+      unavailable: boolean
+    }
+    expect(() => {
+      writableCart.quantities = {}
+    }).toThrow(TypeError)
+    expect(() => {
+      writableCart.unavailable = false
+    }).toThrow(TypeError)
+    expect(cart.quantities).toEqual({ 'a-item': 2 })
+    expect(cart.unavailable).toBe(false)
+
+    function assignThroughInterface() {
+      // @ts-expect-error quantities is readonly on Cart
+      cart.quantities = {}
+      // @ts-expect-error unavailable is readonly on Cart
+      cart.unavailable = false
+    }
+    expect(assignThroughInterface).toBeTypeOf('function')
+  })
 })
 
 describe('requirements 5 and 6: summary and money', () => {

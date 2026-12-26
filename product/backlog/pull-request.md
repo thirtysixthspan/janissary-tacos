@@ -2,12 +2,6 @@
 
 # pull-request
 
-* The cart interface declares quantities and unavailable as writable properties, but createCart implements them as getter-only accessors.
-Severity: 3/10, Risk: 2/10
-In `src/cart.ts`, the exported `Cart` interface declares `quantities: Record<string, number>` and `unavailable: boolean` as ordinary writable properties, while the object returned by `createCart` in the same file implements both with getter-only accessors and no setters, with `quantities` returning a fresh copy of the internal record on each access. `src/cart.test.ts` covers the surrounding behavior by mutating the returned snapshot object and asserting the instance is unchanged, and by reading `unavailable` across the storage-failure transitions, but no case assigns to `cart.quantities` or `cart.unavailable` or asserts a readonly contract, and at this head the only `createCart` call sites are in `src/cart.test.ts`.
-If a future consumer trusts the exported `Cart` type and assigns to `quantities` or sets `unavailable`, the assignment typechecks against the interface but throws a TypeError against the getter-only runtime object in an ES module, so cart-state wiring built to the published type fails at runtime far from the type definition that promised mutability.
-
-
 * The "rejects an invalid candidate wholesale without writing or changing quantities" test passes a save implementation that applies valid entries before rejecting a later invalid entry.
 Severity: 5/10, Risk: 4/10
 This misses *Rejects a wrong implementation*. In `src/cart.test.ts`, the test loops only single-entry invalid candidates such as `{ 'unknown-item': 1 }`, `{ 'a-item': 11 }` and `{ 'a-item': 1.5 }` and after each asserts that save returned false, storage still holds `{ 'a-item': 2 }` and quantities are unchanged, while `save()` in `src/cart.ts` currently validates every entry into a replacement before calling `setItem` or assigning `currentQuantities`. No candidate puts a valid entry before an invalid one, such as `{ 'b-item': 3, 'unknown-item': 1 }`, which the title's wholesale promise requires to return false with storage and quantities still `{ 'a-item': 2 }`, so an implementation that applies or writes each valid entry as it scans and only then rejects the invalid entry passes every case in `src/cart.test.ts`.

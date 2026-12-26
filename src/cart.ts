@@ -25,8 +25,8 @@ export interface CartSummary {
 }
 
 export interface Cart {
-  quantities: Record<string, number>
-  unavailable: boolean
+  readonly quantities: Record<string, number>
+  readonly unavailable: boolean
   save: (candidate: Record<string, number>) => boolean
   summary: () => CartSummary
 }
