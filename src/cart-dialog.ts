@@ -1,4 +1,4 @@
-import type { Cart } from './cart.js'
+import { taxRateBasisPoints, type Cart } from './cart.js'
 import {
   cartUnavailableMessage,
   ensureCartUnavailableMessage,
@@ -6,6 +6,8 @@ import {
   restoreQuantitySteppers,
   type QuantityStepper,
 } from './cart-controls.js'
+
+const taxRatePercent = `${Math.floor(taxRateBasisPoints / 100)}.${String(taxRateBasisPoints % 100).padStart(2, '0')}`
 
 export const cartSection = `
 <button type="button" class="cart-button" aria-label="Checkout cart, 0 items">
@@ -21,7 +23,7 @@ export const cartSection = `
   </div>
   <div class="cart-totals">
     <p><span>Subtotal</span><span class="cart-subtotal">$0.00</span></p>
-    <p><span>Sample tax (8.25%)</span><span class="cart-tax">$0.00</span></p>
+    <p><span>Sample tax (${taxRatePercent}%)</span><span class="cart-tax">$0.00</span></p>
     <p><span>Total</span><span class="cart-total">$0.00</span></p>
   </div>
   <div class="cart-actions">

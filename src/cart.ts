@@ -33,6 +33,7 @@ export interface Cart {
 
 const storageKey = 'jts-cart'
 export const maxQuantity = 10
+export const taxRateBasisPoints = 825
 
 const defaultStorage: CartStorage = {
   getItem: (key) => globalThis.localStorage.getItem(key),
@@ -156,7 +157,7 @@ export function createCart(
         subtotalCents += lineTotalCents
       }
     }
-    const taxCents = Math.floor((subtotalCents * 825 + 5000) / 10000)
+    const taxCents = Math.floor((subtotalCents * taxRateBasisPoints + 5000) / 10000)
     return {
       lines,
       count,

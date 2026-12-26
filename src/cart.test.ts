@@ -903,6 +903,7 @@ describe('quantity controls on the page', () => {
     expect(document.querySelector('.cart-dialog')!.textContent).toContain('Total')
     expect(document.querySelector('.cart-subtotal')!.textContent).toBe('$15.50')
     expect(document.querySelector('.cart-tax')!.textContent).toBe('$1.28')
+    expect(document.querySelector('.cart-tax')!.parentElement!.textContent).toBe('Sample tax (8.25%)$1.28')
     expect(document.querySelector('.cart-total')!.textContent).toBe('$16.78')
     expect(document.querySelector<HTMLButtonElement>('.cart-pay-now')!.disabled).toBe(false)
     expect(document.querySelector<HTMLElement>('.cart-empty')!.hidden).toBe(true)
