@@ -2,12 +2,6 @@
 
 # pull-request
 
-* A catalog price the parser cannot read is silently treated as $0.00 in cart totals.
-Severity: 4/10, Risk: 3/10
-In src/cart.ts, priceToCents trims the price and returns 0 when its pattern for an optional dollar sign, digits, and optional one or two decimal places does not match, and createCart stores that 0 as the entry's priceCents with no unavailable flag or other signal, so an entry priced '$4.999' or '$4.00 USD' still counts toward lines and count but contributes a $0 line total. The real catalog prices in src/tacos.ts and src/refreshments.ts are two-decimal dollar strings, src/cart.test.ts summary cases use only prices in that form, and no case passes an unparseable price.
-A later price-format change then makes the affected items free in the summary and any total derived from it while their quantities still appear, understating subtotal, tax, and total with no visible failure.
-
-
 * The cart interface declares quantities and unavailable as writable properties, but createCart implements them as getter-only accessors.
 Severity: 3/10, Risk: 2/10
 In `src/cart.ts`, the exported `Cart` interface declares `quantities: Record<string, number>` and `unavailable: boolean` as ordinary writable properties, while the object returned by `createCart` in the same file implements both with getter-only accessors and no setters, with `quantities` returning a fresh copy of the internal record on each access. `src/cart.test.ts` covers the surrounding behavior by mutating the returned snapshot object and asserting the instance is unchanged, and by reading `unavailable` across the storage-failure transitions, but no case assigns to `cart.quantities` or `cart.unavailable` or asserts a readonly contract, and at this head the only `createCart` call sites are in `src/cart.test.ts`.

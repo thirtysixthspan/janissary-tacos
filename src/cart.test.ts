@@ -255,6 +255,110 @@ describe('requirements 5 and 6: summary and money', () => {
     })
   })
 
+  it('excludes an entry whose price cannot be read and marks the cart unavailable', () => {
+    for (const price of ['$4.999', '$4.00 USD']) {
+      const unreadableCatalog = [
+        { id: 'a-item', name: 'A Item', price },
+        { id: 'b-item', name: 'B Item', price: '$2.00' },
+      ]
+      const cart = createCart(unreadableCatalog, createFakeStorage({
+        'jts-cart': JSON.stringify({ 'a-item': 2, 'b-item': 1 }),
+      }))
+      expect(cart.quantities).toEqual({ 'b-item': 1 })
+      expect(cart.unavailable).toBe(true)
+      expect(cart.summary()).toEqual({
+        lines: [
+          { id: 'b-item', name: 'B Item', quantity: 1, lineTotalCents: 200 },
+        ],
+        count: 1,
+        subtotalCents: 200,
+        taxCents: 17,
+        totalCents: 217,
+      })
+    }
+  })
+
+  it('keeps a cart with an unreadable price unavailable after saving a readable entry and rejects the unreadable id', () => {
+    const unreadableCatalog = [
+      { id: 'a-item', name: 'A Item', price: '$4.999' },
+      { id: 'b-item', name: 'B Item', price: '$2.00' },
+    ]
+    const storage = createFakeStorage({
+      'jts-cart': JSON.stringify({ 'a-item': 2, 'b-item': 1 }),
+    })
+    const cart = createCart(unreadableCatalog, storage)
+    expect(cart.save({ 'b-item': 2 })).toBe(true)
+    expect(storedRecord(storage)).toEqual({ 'b-item': 2 })
+    expect(cart.quantities).toEqual({ 'b-item': 2 })
+    expect(cart.summary().lines).toEqual([
+      { id: 'b-item', name: 'B Item', quantity: 2, lineTotalCents: 400 },
+    ])
+    expect(cart.unavailable).toBe(true)
+
+    const before = storage.map.get('jts-cart')
+    expect(cart.save({ 'a-item': 1 })).toBe(false)
+    expect(storage.map.get('jts-cart')).toBe(before)
+    expect(cart.quantities).toEqual({ 'b-item': 2 })
+    expect(cart.unavailable).toBe(true)
+  })
+
+  it('ignores an unreadable duplicate price after a readable first entry', () => {
+    const duplicateCatalog = [
+      { id: 'a-item', name: 'A Item', price: '$3.00' },
+      { id: 'a-item', name: 'Repeated A Item', price: '$9.999' },
+    ]
+    const cart = createCart(duplicateCatalog, createFakeStorage({
+      'jts-cart': JSON.stringify({ 'a-item': 2 }),
+    }))
+    expect(cart.unavailable).toBe(false)
+    expect(cart.summary()).toEqual({
+      lines: [
+        { id: 'a-item', name: 'A Item', quantity: 2, lineTotalCents: 600 },
+      ],
+      count: 2,
+      subtotalCents: 600,
+      taxCents: 50,
+      totalCents: 650,
+    })
+  })
+
+  it('does not rescue an unreadable first entry with a readable duplicate', () => {
+    const duplicateCatalog = [
+      { id: 'a-item', name: 'A Item', price: '$4.999' },
+      { id: 'a-item', name: 'Repeated A Item', price: '$3.00' },
+      { id: 'b-item', name: 'B Item', price: '$2.00' },
+    ]
+    const cart = createCart(duplicateCatalog, createFakeStorage({
+      'jts-cart': JSON.stringify({ 'a-item': 2, 'b-item': 1 }),
+    }))
+    expect(cart.quantities).toEqual({ 'b-item': 1 })
+    expect(cart.unavailable).toBe(true)
+    expect(cart.summary().lines).toEqual([
+      { id: 'b-item', name: 'B Item', quantity: 1, lineTotalCents: 200 },
+    ])
+  })
+
+  it('treats a readable $0.00 price as zero without marking the cart unavailable', () => {
+    const zeroCatalog = [
+      { id: 'a-item', name: 'A Item', price: '$0.00' },
+      { id: 'b-item', name: 'B Item', price: '$2.00' },
+    ]
+    const cart = createCart(zeroCatalog, createFakeStorage({
+      'jts-cart': JSON.stringify({ 'a-item': 2, 'b-item': 1 }),
+    }))
+    expect(cart.unavailable).toBe(false)
+    expect(cart.summary()).toEqual({
+      lines: [
+        { id: 'a-item', name: 'A Item', quantity: 2, lineTotalCents: 0 },
+        { id: 'b-item', name: 'B Item', quantity: 1, lineTotalCents: 200 },
+      ],
+      count: 3,
+      subtotalCents: 200,
+      taxCents: 17,
+      totalCents: 217,
+    })
+  })
+
   it('gives zero count and zero amounts for an empty cart', () => {
     const cart = createCart(catalog, createFakeStorage())
     expect(cart.summary()).toEqual({

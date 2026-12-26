@@ -39,10 +39,10 @@ const defaultStorage: CartStorage = {
   setItem: (key, value) => globalThis.localStorage.setItem(key, value),
 }
 
-function priceToCents(price: string): number {
+function priceToCents(price: string): number | null {
   const match = /^\$?(\d+)(?:\.(\d{1,2}))?$/.exec(price.trim())
   if (!match) {
-    return 0
+    return null
   }
   const dollars = Number(match[1])
   const cents = Number((match[2] ?? '0').padEnd(2, '0'))
@@ -68,18 +68,25 @@ export function createCart(
 ): Cart {
   const catalog: Array<{ id: string; name: string; priceCents: number }> = []
   const seenIds = new Set<string>()
+  const knownIds = new Set<string>()
+  let hasUnreadablePrice = false
   for (const entry of entries) {
     if (seenIds.has(entry.id)) {
       continue
     }
     seenIds.add(entry.id)
+    const priceCents = priceToCents(entry.price)
+    if (priceCents === null) {
+      hasUnreadablePrice = true
+      continue
+    }
+    knownIds.add(entry.id)
     catalog.push({
       id: entry.id,
       name: entry.name,
-      priceCents: priceToCents(entry.price),
+      priceCents,
     })
   }
-  const knownIds = seenIds
   const activeStorage = storage ?? defaultStorage
 
   let currentQuantities: Record<string, number> = {}
@@ -164,7 +171,7 @@ export function createCart(
       return { ...currentQuantities }
     },
     get unavailable() {
-      return unavailable
+      return unavailable || hasUnreadablePrice
     },
     save,
     summary,
