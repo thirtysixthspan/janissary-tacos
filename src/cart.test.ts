@@ -171,6 +171,9 @@ describe('requirement 4: save path', () => {
       { 'b-item': 3, 'unknown-item': 1 },
       { 'b-item': 3, 'a-item': 11 },
       { 'b-item': 3, 'a-item': 1.5 },
+      null,
+      42,
+      'a-item',
     ] as unknown as Record<string, number>[]
 
     for (const candidate of invalidCandidates) {
