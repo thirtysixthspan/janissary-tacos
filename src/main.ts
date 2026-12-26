@@ -1,4 +1,5 @@
 import './style.css'
+import './special.css'
 import { tacos } from './tacos.js'
 import { drinks, desserts } from './refreshments.js'
 import { reviewsSection, setupReviews } from './reviews.js'
@@ -33,6 +34,21 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   </div>
   <img src="/tacos/al-pastor.webp" alt="">
 </header>
+
+<section class="special" aria-labelledby="special-title">
+  <img class="special-taco" src="/suplex.webp" width="800" height="800"
+    alt="Smoked brisket taco with red and green salsa, queso fresco and cilantro">
+  <div>
+    <h2 id="special-title">Today's Special</h2>
+    <h3>El Suplex</h3>
+    <p>Smoked brisket, salsa roja, queso fresco, salsa verde and cilantro on a toasted corn tortilla.</p>
+  </div>
+  <div class="luchador">
+    <p lang="es">¡Está de rechupete!</p>
+    <img src="/luchador.webp" width="800" height="800"
+      alt="A grinning lucha libre wrestler in a red mask raises a fist and holds a taco ready to bite">
+  </div>
+</section>
 
 <main>
   ${menuSection('Tacos', 'taco', tacos)}

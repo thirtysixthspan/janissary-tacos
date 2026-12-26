@@ -6,7 +6,11 @@ The top of the page introduces JT's taco truck with a taco photo and the locatio
 
 ### Page
 
-The single page is titled "JT's Taco Truck". The taco menu appears directly below the banner.
+The single page is titled "JT's Taco Truck". Today's Special appears between the banner and the menu.
+
+### Today's Special
+
+The special pairs a photo of El Suplex with a masked wrestler holding a taco. His speech bubble reads “¡Está de rechupete!” The wrestler bounces briefly when the section comes into view. He stays still when visitors prefer reduced motion. On narrow screens the photo, description and wrestler stack vertically.
 
 ### About JT's
 
