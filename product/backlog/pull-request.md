@@ -2,12 +2,6 @@
 
 # pull-request
 
-* The "rejects an invalid candidate wholesale without writing or changing quantities" test passes a save implementation that applies valid entries before rejecting a later invalid entry.
-Severity: 5/10, Risk: 4/10
-This misses *Rejects a wrong implementation*. In `src/cart.test.ts`, the test loops only single-entry invalid candidates such as `{ 'unknown-item': 1 }`, `{ 'a-item': 11 }` and `{ 'a-item': 1.5 }` and after each asserts that save returned false, storage still holds `{ 'a-item': 2 }` and quantities are unchanged, while `save()` in `src/cart.ts` currently validates every entry into a replacement before calling `setItem` or assigning `currentQuantities`. No candidate puts a valid entry before an invalid one, such as `{ 'b-item': 3, 'unknown-item': 1 }`, which the title's wholesale promise requires to return false with storage and quantities still `{ 'a-item': 2 }`, so an implementation that applies or writes each valid entry as it scans and only then rejects the invalid entry passes every case in `src/cart.test.ts`.
-A partially applied rejected save would persist some entries and change quantities while reporting failure, leaving the stored cart different from the last successfully saved cart the caller believes is current.
-
-
 * The "rejects an invalid candidate wholesale without writing or changing quantities" test never passes a non-object candidate, so deleting save's plain-record guard passes.
 Severity: 4/10, Risk: 3/10
 This misses *Covers error and empty cases*. In `src/cart.test.ts` that test's invalid candidates are all plain objects whose values have the wrong type or range, and it asserts false with storage and quantities unchanged, but no candidate is null, a string or a number even though `save()` in `src/cart.ts` first returns false when `isPlainRecord(candidate)` is false. Without that guard `save(null)` throws from `Object.entries` instead of returning false and `save(42)` sees no entries, writes `'{}'` and returns true, and both outcomes pass the whole file because no case calls `save()` that way.

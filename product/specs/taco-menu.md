@@ -24,7 +24,7 @@ Sample drink prices are $3.50 each for Watermelon Agua Fresca and Horchata and $
 
 ### Cart summary
 
-Each selected item appears once in the cart summary, and its quantity is counted once toward the item count and totals. An item whose price cannot be read is not counted in the cart, and the cart is unavailable. The cart's quantities and unavailable status are read from the cart, and quantities change only by saving a replacement.
+Each selected item appears once in the cart summary, and its quantity is counted once toward the item count and totals. An item whose price cannot be read is not counted in the cart, and the cart is unavailable. The cart's quantities and unavailable status are read from the cart, and quantities change only by saving a replacement. A saved replacement containing an unknown item or an invalid quantity is rejected whole, leaving the stored record and current quantities unchanged even when a valid entry comes first.
 
 ### Product photos
 
