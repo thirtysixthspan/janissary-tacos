@@ -23,6 +23,7 @@ it('features El Suplex between the banner and menu', () => {
   const special = document.querySelector('header + section:has(+ main)')!
   expect(special.querySelector('h2')?.textContent).toBe("Today's Special")
   expect(special.querySelector('h3')?.textContent).toBe('El Suplex')
+  expect(special.textContent).toContain('$7.50 per taco')
   expect(special.textContent).toContain('Smoked brisket, salsa roja, queso fresco, salsa verde and cilantro')
 })
 
