@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { tacos } from './tacos.js'
 
 beforeEach(async () => {
   vi.resetModules()
@@ -18,18 +19,39 @@ it("introduces JT's and its South Austin location in the page banner", () => {
   expect(address?.textContent).toContain('South Austin, Texas')
 })
 
-it('opens the starter documentation and community links in new tabs', () => {
-  const links = document.querySelectorAll<HTMLAnchorElement>('#next-steps a')
-  expect(links).toHaveLength(6)
-  for (const link of links) {
-    expect(link.target).toBe('_blank')
+it('lists each taco with its individual price below the banner', () => {
+  const items = document.querySelectorAll('header + main ul li')
+  const menu = Array.from(items, item => [
+    item.querySelector('h3')?.textContent,
+    item.querySelector('p')?.textContent,
+  ])
+  expect(menu).toEqual([
+    ['Al Pastor', '$4.00'],
+    ['Carne Asada', '$4.50'],
+    ['Carnitas', '$4.00'],
+    ['Birria', '$5.00'],
+    ['Pollo Asado', '$4.00'],
+    ['Baja Fish', '$5.00'],
+    ['Chipotle Shrimp', '$5.50'],
+    ['Mushroom & Poblano', '$4.00'],
+    ['Potato & Egg', '$3.50'],
+    ['Black Bean & Sweet Potato', '$4.00'],
+  ])
+})
+
+it('pairs each taco with its own photo and ingredient description', () => {
+  const items = document.querySelectorAll('main li')
+  for (const taco of tacos) {
+    const item = Array.from(items).find(row => row.querySelector('h3')?.textContent === taco.name)
+    const photo = item?.querySelector('img')
+    expect(photo?.getAttribute('src')).toBe(taco.image)
+    expect(photo?.alt).toBe(taco.alt)
   }
 })
 
-it('renders the starter page with a working counter', () => {
-  expect(document.querySelector('#center h2')?.textContent).toBe('Get started')
-  const counter = document.querySelector<HTMLButtonElement>('button#counter')
-  expect(counter?.textContent).toBe('Count is 0')
-  counter?.click()
-  expect(counter?.textContent).toBe('Count is 1')
+it('identifies the sample prices and replaces the starter page content', () => {
+  expect(document.querySelector('main h2')?.textContent).toBe('Tacos')
+  expect(document.querySelector('main > p')?.textContent).toBe('Sample prices per taco')
+  expect(document.body.textContent).not.toContain('Get started')
+  expect(document.querySelector('#counter, #next-steps')).toBeNull()
 })
