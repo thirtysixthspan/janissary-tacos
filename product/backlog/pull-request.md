@@ -1,8 +1,3 @@
 <!-- This file is for maintaining work items tied to a pull request and lives on a pull request's own branch while that pull request is open. It should be empty on master, holding no more than this comment and the heading. Accepts Problem Items, Change Items, and Work Items; format: ai/guidelines/backlog.md. -->
 
 # pull-request
-
-* No test constructs a cart over a catalog with an unreadable price and a clean or absent stored record, so the unreadable catalog alone marking the cart unavailable is unproved.
-Severity: 4/10, Risk: 3/10
-This misses *Covers error and empty cases*. In `src/cart.test.ts`, "excludes an entry whose price cannot be read and marks the cart unavailable" stores `{ 'a-item': 2, 'b-item': 1 }` for unreadable `a-item` and asserts that `a-item` is excluded and the cart is unavailable, and "keeps a cart with an unreadable price unavailable after saving a readable entry and rejects the unreadable id" starts from that same stored record, saves `{ 'b-item': 2 }` and asserts the same instance stays unavailable, but no case builds a fresh cart whose catalog's first `a-item` price is unreadable while storage is absent or already holds only `{ 'b-item': 2 }`. In `src/cart.ts` `hasUnreadablePrice` is set while building the catalog and the `unavailable` getter returns `unavailable || hasUnreadablePrice`, so that fresh cart should be unavailable, whereas an implementation that sets a persistent unavailable flag only when load encounters a stored unreadable quantity passes both named tests and the duplicate-price tests.
-A fresh instance over a catalog containing an unreadable price would report available and allow saving and checkout with that entry silently excluded, even though an existing instance over the same catalog stays unavailable.

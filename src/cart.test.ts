@@ -311,6 +311,39 @@ describe('requirements 5 and 6: summary and money', () => {
     }
   })
 
+  it('marks a fresh cart unavailable for an unreadable price with an absent or clean stored record', () => {
+    const unreadableCatalog = [
+      { id: 'a-item', name: 'A Item', price: '$4.999' },
+      { id: 'b-item', name: 'B Item', price: '$2.00' },
+    ]
+
+    const absent = createCart(unreadableCatalog, createFakeStorage())
+    expect(absent.quantities).toEqual({})
+    expect(absent.unavailable).toBe(true)
+    expect(absent.summary()).toEqual({
+      lines: [],
+      count: 0,
+      subtotalCents: 0,
+      taxCents: 0,
+      totalCents: 0,
+    })
+
+    const clean = createCart(unreadableCatalog, createFakeStorage({
+      'jts-cart': JSON.stringify({ 'b-item': 2 }),
+    }))
+    expect(clean.quantities).toEqual({ 'b-item': 2 })
+    expect(clean.unavailable).toBe(true)
+    expect(clean.summary()).toEqual({
+      lines: [
+        { id: 'b-item', name: 'B Item', quantity: 2, lineTotalCents: 400 },
+      ],
+      count: 2,
+      subtotalCents: 400,
+      taxCents: 33,
+      totalCents: 433,
+    })
+  })
+
   it('keeps a cart with an unreadable price unavailable after saving a readable entry and rejects the unreadable id', () => {
     const unreadableCatalog = [
       { id: 'a-item', name: 'A Item', price: '$4.999' },
