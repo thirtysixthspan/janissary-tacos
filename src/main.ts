@@ -21,6 +21,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <div>
           <h3>${taco.name}</h3>
           <p>${taco.price}</p>
+          <p class="ingredients">${taco.alt}</p>
         </div>
       </li>
     `).join('')}
