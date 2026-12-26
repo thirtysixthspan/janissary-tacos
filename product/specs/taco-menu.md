@@ -22,6 +22,10 @@ The menu labels the amounts as sample prices per taco in US dollars. Potato & Eg
 
 Sample drink prices are $3.50 each for Watermelon Agua Fresca and Horchata and $3.00 each for Hibiscus Tea and Mexican Limeade. Sample dessert prices per serving are $4.00 for Churros, $4.50 for Caramel Flan, $5.00 for Tres Leches Cake and $3.00 for Mango Paleta.
 
+### Cart summary
+
+Each selected item appears once in the cart summary, and its quantity is counted once toward the item count and totals.
+
 ### Product photos
 
 Each item has its own square photo. Taco photos show the filling and toppings in a corn tortilla. The alternative text describes the ingredients visible in the photo.

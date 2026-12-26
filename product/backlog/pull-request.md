@@ -2,12 +2,6 @@
 
 # pull-request
 
-* The cart summary double-counts an item whose catalog entry is listed twice under the same id.
-Severity: 4/10, Risk: 3/10
-In src/cart.ts, createCart copies entries into catalog without deduplication, collapses ids into knownIds for loading and saving quantities held as a Record keyed by id, and summary then iterates catalog and emits a line and adds quantity and line total for every entry, so two entries with id 'a-item' at '$3.00' and a stored quantity of 2 produce two lines, a count of 4, and twice the subtotal for that one stored quantity. src/cart.test.ts covers summary with distinct catalog fixtures and with the real catalog from src/tacos.ts and src/refreshments.ts, and no case passes duplicate catalog ids.
-If a future wiring pass or catalog edit lists an item twice, the cart silently overstates count, subtotal, tax, and total on the strength of one stored quantity, and any checkout built on the summary charges for that quantity twice.
-
-
 * A catalog price the parser cannot read is silently treated as $0.00 in cart totals.
 Severity: 4/10, Risk: 3/10
 In src/cart.ts, priceToCents trims the price and returns 0 when its pattern for an optional dollar sign, digits, and optional one or two decimal places does not match, and createCart stores that 0 as the entry's priceCents with no unavailable flag or other signal, so an entry priced '$4.999' or '$4.00 USD' still counts toward lines and count but contributes a $0 line total. The real catalog prices in src/tacos.ts and src/refreshments.ts are two-decimal dollar strings, src/cart.test.ts summary cases use only prices in that form, and no case passes an unparseable price.

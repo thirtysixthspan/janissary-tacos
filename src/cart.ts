@@ -66,12 +66,20 @@ export function createCart(
   entries: readonly CartCatalogEntry[],
   storage?: CartStorage,
 ): Cart {
-  const catalog = entries.map((entry) => ({
-    id: entry.id,
-    name: entry.name,
-    priceCents: priceToCents(entry.price),
-  }))
-  const knownIds = new Set(catalog.map((entry) => entry.id))
+  const catalog: Array<{ id: string; name: string; priceCents: number }> = []
+  const seenIds = new Set<string>()
+  for (const entry of entries) {
+    if (seenIds.has(entry.id)) {
+      continue
+    }
+    seenIds.add(entry.id)
+    catalog.push({
+      id: entry.id,
+      name: entry.name,
+      priceCents: priceToCents(entry.price),
+    })
+  }
+  const knownIds = seenIds
   const activeStorage = storage ?? defaultStorage
 
   let currentQuantities: Record<string, number> = {}

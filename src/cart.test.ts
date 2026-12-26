@@ -211,6 +211,50 @@ describe('requirements 5 and 6: summary and money', () => {
     })
   })
 
+  it('counts a duplicated catalog id once in lines, count and totals', () => {
+    const duplicateCatalog = [
+      { id: 'a-item', name: 'A Item', price: '$3.00' },
+      { id: 'b-item', name: 'B Item', price: '$2.00' },
+      { id: 'a-item', name: 'A Item', price: '$3.00' },
+    ]
+    const cart = createCart(duplicateCatalog, createFakeStorage({
+      'jts-cart': JSON.stringify({ 'a-item': 2, 'b-item': 1 }),
+    }))
+    expect(cart.summary()).toEqual({
+      lines: [
+        { id: 'a-item', name: 'A Item', quantity: 2, lineTotalCents: 600 },
+        { id: 'b-item', name: 'B Item', quantity: 1, lineTotalCents: 200 },
+      ],
+      count: 3,
+      subtotalCents: 800,
+      taxCents: 66,
+      totalCents: 866,
+    })
+  })
+
+  it('uses the first entry name, price and position for a duplicated catalog id', () => {
+    const duplicateCatalog = [
+      { id: 'b-item', name: 'B Item', price: '$2.00' },
+      { id: 'a-item', name: 'A Item', price: '$3.00' },
+      { id: 'a-item', name: 'Repeated A Item', price: '$9.00' },
+      { id: 'c-item', name: 'C Item', price: '$1.50' },
+    ]
+    const cart = createCart(duplicateCatalog, createFakeStorage({
+      'jts-cart': JSON.stringify({ 'a-item': 2, 'b-item': 1, 'c-item': 1 }),
+    }))
+    expect(cart.summary().lines).toEqual([
+      { id: 'b-item', name: 'B Item', quantity: 1, lineTotalCents: 200 },
+      { id: 'a-item', name: 'A Item', quantity: 2, lineTotalCents: 600 },
+      { id: 'c-item', name: 'C Item', quantity: 1, lineTotalCents: 150 },
+    ])
+    expect(cart.summary()).toMatchObject({
+      count: 4,
+      subtotalCents: 950,
+      taxCents: 78,
+      totalCents: 1028,
+    })
+  })
+
   it('gives zero count and zero amounts for an empty cart', () => {
     const cart = createCart(catalog, createFakeStorage())
     expect(cart.summary()).toEqual({
