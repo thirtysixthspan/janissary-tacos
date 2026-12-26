@@ -1,0 +1,164 @@
+export interface CartCatalogEntry {
+  id: string
+  name: string
+  price: string
+}
+
+export interface CartStorage {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
+}
+
+export interface CartLine {
+  id: string
+  name: string
+  quantity: number
+  lineTotalCents: number
+}
+
+export interface CartSummary {
+  lines: CartLine[]
+  count: number
+  subtotalCents: number
+  taxCents: number
+  totalCents: number
+}
+
+export interface Cart {
+  quantities: Record<string, number>
+  unavailable: boolean
+  save: (candidate: Record<string, number>) => boolean
+  summary: () => CartSummary
+}
+
+const storageKey = 'jts-cart'
+const maxQuantity = 10
+
+const defaultStorage: CartStorage = {
+  getItem: (key) => globalThis.localStorage.getItem(key),
+  setItem: (key, value) => globalThis.localStorage.setItem(key, value),
+}
+
+function priceToCents(price: string): number {
+  const match = /^\$?(\d+)(?:\.(\d{1,2}))?$/.exec(price.trim())
+  if (!match) {
+    return 0
+  }
+  const dollars = Number(match[1])
+  const cents = Number((match[2] ?? '0').padEnd(2, '0'))
+  return dollars * 100 + cents
+}
+
+function isValidQuantity(value: unknown, allowZero: boolean): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= (allowZero ? 0 : 1) &&
+    value <= maxQuantity
+  )
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function createCart(
+  entries: readonly CartCatalogEntry[],
+  storage?: CartStorage,
+): Cart {
+  const catalog = entries.map((entry) => ({
+    id: entry.id,
+    name: entry.name,
+    priceCents: priceToCents(entry.price),
+  }))
+  const knownIds = new Set(catalog.map((entry) => entry.id))
+  const activeStorage = storage ?? defaultStorage
+
+  let currentQuantities: Record<string, number> = {}
+  let unavailable = false
+
+  try {
+    const raw = activeStorage.getItem(storageKey)
+    if (raw !== null) {
+      let parsed: unknown
+      try {
+        parsed = JSON.parse(raw)
+      } catch {
+        parsed = null
+      }
+      if (isPlainRecord(parsed)) {
+        for (const [id, quantity] of Object.entries(parsed)) {
+          if (knownIds.has(id) && isValidQuantity(quantity, false)) {
+            currentQuantities[id] = quantity
+          }
+        }
+      }
+    }
+  } catch {
+    currentQuantities = {}
+    unavailable = true
+  }
+
+  function save(candidate: Record<string, number>): boolean {
+    if (!isPlainRecord(candidate)) {
+      return false
+    }
+    const replacement: Record<string, number> = {}
+    for (const [id, quantity] of Object.entries(candidate)) {
+      if (!knownIds.has(id) || !isValidQuantity(quantity, true)) {
+        return false
+      }
+      if (quantity > 0) {
+        replacement[id] = quantity
+      }
+    }
+    try {
+      activeStorage.setItem(storageKey, JSON.stringify(replacement))
+    } catch {
+      unavailable = true
+      return false
+    }
+    currentQuantities = { ...replacement }
+    unavailable = false
+    return true
+  }
+
+  function summary(): CartSummary {
+    const lines: CartLine[] = []
+    let count = 0
+    let subtotalCents = 0
+    for (const entry of catalog) {
+      const quantity = currentQuantities[entry.id] ?? 0
+      if (quantity > 0) {
+        const lineTotalCents = entry.priceCents * quantity
+        lines.push({
+          id: entry.id,
+          name: entry.name,
+          quantity,
+          lineTotalCents,
+        })
+        count += quantity
+        subtotalCents += lineTotalCents
+      }
+    }
+    const taxCents = Math.floor((subtotalCents * 825 + 5000) / 10000)
+    return {
+      lines,
+      count,
+      subtotalCents,
+      taxCents,
+      totalCents: subtotalCents + taxCents,
+    }
+  }
+
+  return {
+    get quantities() {
+      return { ...currentQuantities }
+    },
+    get unavailable() {
+      return unavailable
+    },
+    save,
+    summary,
+  }
+}
