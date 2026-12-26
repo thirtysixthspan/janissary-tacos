@@ -1,4 +1,4 @@
-import type { Cart } from './cart.js'
+import { maxQuantity, type Cart } from './cart.js'
 
 export interface QuantityStepper {
   id: string
@@ -22,7 +22,7 @@ export function collectQuantitySteppers(root: HTMLElement): QuantityStepper[] {
 export function updateQuantityStepper(stepper: QuantityStepper, quantity: number) {
   stepper.count.textContent = String(quantity)
   stepper.decrease.disabled = quantity === 0
-  stepper.increase.disabled = quantity === 10
+  stepper.increase.disabled = quantity === maxQuantity
 }
 
 export function disableQuantitySteppers(steppers: readonly QuantityStepper[]) {
@@ -74,7 +74,7 @@ function changeStepperQuantity(
   delta: number,
 ) {
   const quantity = (cart.quantities[stepper.id] ?? 0) + delta
-  if (quantity < 0 || quantity > 10) {
+  if (quantity < 0 || quantity > maxQuantity) {
     return
   }
   if (!cart.save({ ...cart.quantities, [stepper.id]: quantity })) {

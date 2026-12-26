@@ -40,7 +40,7 @@ export interface Cart {
 }
 
 const storageKey = 'jts-cart'
-const maxQuantity = 10
+export const maxQuantity = 10
 
 const defaultStorage: CartStorage = {
   getItem: (key) => globalThis.localStorage.getItem(key),

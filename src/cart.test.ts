@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createCart } from './cart.js'
+import { createCart, maxQuantity } from './cart.js'
 import { desserts, drinks } from './refreshments.js'
 import { special, tacos } from './tacos.js'
 
@@ -109,12 +109,12 @@ describe('requirements 2 and 3: load validation', () => {
     const storage = createFakeStorage({
       'jts-cart': JSON.stringify({
         'a-item': 1,
-        'b-item': 10,
+        'b-item': maxQuantity,
         'c-item': 0,
         'unknown-item': 2,
         'd-item': -1,
         'e-item': 1.5,
-        'f-item': 11,
+        'f-item': maxQuantity + 1,
         'g-item': '2',
         'h-item': null,
         'i-item': true,
@@ -130,7 +130,7 @@ describe('requirements 2 and 3: load validation', () => {
       { id: 'i-item', name: 'I Item', price: '$1.00' },
     ]
     const cart = createCart(extendedCatalog, storage)
-    expect(cart.quantities).toEqual({ 'a-item': 1, 'b-item': 10 })
+    expect(cart.quantities).toEqual({ 'a-item': 1, 'b-item': maxQuantity })
     expect(cart.unavailable).toBe(false)
   })
 })
@@ -165,11 +165,11 @@ describe('requirement 4: save path', () => {
       { 'unknown-item': 0 },
       { 'a-item': 1.5 },
       { 'a-item': -1 },
-      { 'a-item': 11 },
+      { 'a-item': maxQuantity + 1 },
       { 'a-item': '2' },
       { 'a-item': null },
       { 'b-item': 3, 'unknown-item': 1 },
-      { 'b-item': 3, 'a-item': 11 },
+      { 'b-item': 3, 'a-item': maxQuantity + 1 },
       { 'b-item': 3, 'a-item': 1.5 },
       null,
       42,
@@ -664,35 +664,35 @@ describe('quantity controls on the page', () => {
     expect(storedQuantities()).toEqual({})
 
     increaseFor('horchata').focus()
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < maxQuantity; index++) {
       increaseFor('horchata').click()
     }
-    expect(quantityFor('horchata')).toBe('10')
-    expect(storedQuantities()).toEqual({ horchata: 10 })
+    expect(quantityFor('horchata')).toBe(String(maxQuantity))
+    expect(storedQuantities()).toEqual({ horchata: maxQuantity })
     expect(increaseFor('horchata').disabled).toBe(true)
     expect(decreaseFor('horchata').disabled).toBe(false)
     expect(document.activeElement).toBe(decreaseFor('horchata'))
 
     increaseFor('horchata').click()
-    expect(quantityFor('horchata')).toBe('10')
-    expect(storedQuantities()).toEqual({ horchata: 10 })
+    expect(quantityFor('horchata')).toBe(String(maxQuantity))
+    expect(storedQuantities()).toEqual({ horchata: maxQuantity })
   })
 
   it('requirement 4: restores valid saved quantities and shows rejected entries as zero', async () => {
     window.localStorage.setItem('jts-cart', JSON.stringify({
-      'el-suplex': 10,
+      'el-suplex': maxQuantity,
       'al-pastor': 2,
       horchata: 1,
       'unknown-item': 3,
       'carne-asada': -1,
       carnitas: 1.5,
-      birria: 11,
+      birria: maxQuantity + 1,
       'pollo-asado': 0,
       'baja-fish': '2',
     }))
     await loadPage()
 
-    expect(quantityFor('el-suplex')).toBe('10')
+    expect(quantityFor('el-suplex')).toBe(String(maxQuantity))
     expect(increaseFor('el-suplex').disabled).toBe(true)
     expect(decreaseFor('el-suplex').disabled).toBe(false)
     expect(quantityFor('al-pastor')).toBe('2')

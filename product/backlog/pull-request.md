@@ -2,12 +2,6 @@
 
 # pull-request
 
-* The quantity controls hardcode the maximum quantity instead of sharing the cart core's named limit.
-Severity: 3/10, Risk: 2/10
-In `src/cart.ts`, the module-private `maxQuantity = 10` is the limit `isValidQuantity` applies when loading and saving quantities. In `src/cart-controls.ts`, `updateQuantityStepper` disables the increase button at the literal `quantity === 10` and `changeStepperQuantity` returns early at the literal `quantity > 10`, with no reference to the core limit. `src/cart.test.ts` pins the two sides separately, with core cases rejecting quantity 11 on load and save and page cases asserting increase is disabled at a displayed 10, but nothing ties the controls' 10 to the core's `maxQuantity`, so one limit is maintained as two unrelated literals in two modules.
-If the maximum is changed in only one module, the stepper either disables increase below the core limit or stays enabled above it; in the latter case a click beyond the core maximum reaches `cart.save`, is rejected, and `changeStepperQuantity` treats that rejection as a cart failure, disabling every stepper and showing the call-ahead message with focus moved to it even though storage is healthy.
-
-
 * The cart core imports its DOM controls and stylesheet while the controls import the core's Cart type, so setupCart's placement makes the two modules depend on each other.
 Severity: 3/10, Risk: 2/10
 In `src/cart.ts`, `createCart` is the storage-injectable core taking catalog entries and an optional `CartStorage`, and its core cases in `src/cart.test.ts` exercise it with fake storage without building page markup, but the same file now imports `./cart.css` and the DOM helpers from `./cart-controls.js` because `setupCart` is defined there and calls `collectQuantitySteppers`, `restoreQuantitySteppers`, `failQuantityControls` and `attachQuantityStepperHandlers`. `src/cart-controls.ts` in turn imports `type { Cart }` from `./cart.js`. No test imports the controls module directly; the page cases in `src/cart.test.ts` reach it only by importing `src/main.js`, and the only `setupCart` call site is in `src/main.ts`.
