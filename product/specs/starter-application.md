@@ -14,6 +14,8 @@ Below the menu, an illustration shows the truck at the park. A street map marks 
 
 The section shows sample hours in Austin local time. The truck serves Tuesday through Sunday from 11 am to 9 pm and closes Monday. The truck and map appear side by side on wide screens and stack on narrow screens.
 
+The park has parking and shared outdoor seating. The page lists cash and credit cards as sample payment methods and asks visitors to check with JT's before ordering.
+
 ### Reviews
 
 Below About, the review summary shows 240 reviews, including 215 five-star, 24 four-star and one one-star review.
