@@ -1,8 +1,3 @@
 <!-- This file is for maintaining work items tied to a pull request and lives on a pull request's own branch while that pull request is open. It should be empty on master, holding no more than this comment and the heading. Accepts Problem Items, Change Items, and Work Items; format: ai/guidelines/backlog.md. -->
 
 # pull-request
-
-* The empty and stocked dialog tests never assert that the lines container and dialog-unavailable message are hidden in a normal available cart, so inverted visibility assignments pass.
-Severity: 4/10, Risk: 4/10
-This misses *Rejects a wrong implementation*. In `src/cart.test.ts`, "checkout requirement 4: opens an empty cart with zero totals and disabled Pay now" asserts the empty message shown, zero totals, Pay now disabled and Close hidden, and "checkout requirements 1 to 3: lists selections in page order with labels, totals and icon count" asserts the line rows returned by `dialogLines()`, the totals, Pay now enabled and the empty message hidden, but neither asserts the `.cart-lines` container or `.cart-dialog-unavailable` hidden state even though `renderCartDialog()` in `src/cart-dialog.ts` sets `lines.hidden` from whether there are any lines and `dialogUnavailable.hidden` from `cart.unavailable` on every available open. Inverting either assignment passes both tests, because `dialogLines()` queries rows regardless of the container's hidden state and no normal-open assertion checks the unavailable message, while a stocked dialog would hide its selection lines or a normal dialog would show the unavailable message.
-A stocked dialog could open with its selection lines hidden or with the cart-unavailable message showing while the totals and Pay now look normal, and the suite would stay green.

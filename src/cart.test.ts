@@ -860,6 +860,8 @@ describe('quantity controls on the page', () => {
     const empty = document.querySelector<HTMLElement>('.cart-empty')!
     expect(empty.textContent).toBe('Your cart is empty.')
     expect(empty.hidden).toBe(false)
+    expect(document.querySelector<HTMLElement>('.cart-lines')!.hidden).toBe(true)
+    expect(document.querySelector<HTMLElement>('.cart-dialog-unavailable')!.hidden).toBe(true)
     expect(document.querySelector('.cart-subtotal')!.textContent).toBe('$0.00')
     expect(document.querySelector('.cart-tax')!.textContent).toBe('$0.00')
     expect(document.querySelector('.cart-total')!.textContent).toBe('$0.00')
@@ -907,6 +909,8 @@ describe('quantity controls on the page', () => {
     expect(document.querySelector('.cart-total')!.textContent).toBe('$16.78')
     expect(document.querySelector<HTMLButtonElement>('.cart-pay-now')!.disabled).toBe(false)
     expect(document.querySelector<HTMLElement>('.cart-empty')!.hidden).toBe(true)
+    expect(document.querySelector<HTMLElement>('.cart-lines')!.hidden).toBe(false)
+    expect(document.querySelector<HTMLElement>('.cart-dialog-unavailable')!.hidden).toBe(true)
 
     cartDialog().close()
     increaseFor('horchata').click()
