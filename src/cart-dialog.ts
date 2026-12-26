@@ -1,5 +1,6 @@
 import type { Cart } from './cart.js'
 import {
+  cartUnavailableMessage,
   ensureCartUnavailableMessage,
   failQuantityControls,
   restoreQuantitySteppers,
@@ -13,7 +14,7 @@ export const cartSection = `
 </button>
 <dialog class="cart-dialog" aria-labelledby="cart-dialog-title">
   <h2 class="cart-dialog-heading" id="cart-dialog-title" tabindex="-1">Checkout cart</h2>
-  <p class="cart-dialog-unavailable" hidden>Cart unavailable. Please call ahead to order.</p>
+  <p class="cart-dialog-unavailable" hidden>${cartUnavailableMessage}</p>
   <div class="cart-dialog-items">
     <p class="cart-empty">Your cart is empty.</p>
     <div class="cart-lines"></div>

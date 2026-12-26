@@ -32,6 +32,8 @@ export function disableQuantitySteppers(steppers: readonly QuantityStepper[]) {
   }
 }
 
+export const cartUnavailableMessage = 'Cart unavailable. Please call ahead to order.'
+
 export function ensureCartUnavailableMessage(root: HTMLElement): HTMLElement {
   const main = root.querySelector('main')!
   let message = root.querySelector<HTMLElement>('.cart-unavailable')
@@ -39,7 +41,7 @@ export function ensureCartUnavailableMessage(root: HTMLElement): HTMLElement {
     message = document.createElement('p')
     message.className = 'cart-unavailable'
   }
-  message.textContent = 'Cart unavailable. Please call ahead to order.'
+  message.textContent = cartUnavailableMessage
   message.tabIndex = -1
   main.prepend(message)
   return message

@@ -2,12 +2,6 @@
 
 # pull-request
 
-* The call-ahead failure message is defined separately for the page and dialog presentations, duplicating its wording and styling.
-Severity: 2/10, Risk: 2/10
-In `src/cart-controls.ts`, `ensureCartUnavailableMessage` creates the page message and sets its text to 'Cart unavailable. Please call ahead to order.', while the `cartSection` markup in `src/cart-dialog.ts` hardcodes that same sentence in the separate `.cart-dialog-unavailable` element. In `src/cart.css`, the new `.cart-dialog-unavailable` rule repeats the existing `.cart-unavailable` rule's padding, border-radius, background, color and font-weight declarations, adding only a top margin. `src/cart.test.ts` covers the area by asserting that same literal text on the page message in the load and write failure cases and on the dialog message in the failed Cancel case, but no production definition is shared between the two presentations.
-A wording or styling change to the failure message must now be made in both modules and both CSS rules; missing one leaves the page and the dialog showing different copy or different styling for the same failure, to be caught only when the affected surface's own test is next updated.
-
-
 * The dialog's tax label hardcodes the tax rate instead of deriving it from the cart core's calculation.
 Severity: 3/10, Risk: 2/10
 The `cartSection` totals row in `src/cart-dialog.ts` hardcodes the label 'Sample tax (8.25%)', while `summary` in `src/cart.ts` computes `taxCents` from inline arithmetic, `Math.floor((subtotalCents * 825 + 5000) / 10000)`, with no named or exported rate for the label to derive from. `src/cart.test.ts` pins the two sides separately in the dialog listing case, asserting the 'Sample tax (8.25%)' label text alongside the $15.50 subtotal, $1.28 tax and $16.78 total amounts, and the core summary cases pin tax amounts without any label, so the rate is maintained once as a number in the formula and again as text in the markup.

@@ -975,6 +975,8 @@ describe('quantity controls on the page', () => {
     expect(calls.close).toBe(0)
     const dialogMessage = document.querySelector<HTMLElement>('.cart-dialog-unavailable')!
     expect(dialogMessage.hidden).toBe(false)
+    expect(dialogMessage.classList.contains('cart-dialog-unavailable')).toBe(true)
+    expect(dialogMessage.classList.contains('cart-unavailable')).toBe(false)
     expect(dialogMessage.textContent).toBe('Cart unavailable. Please call ahead to order.')
     const closeButton = document.querySelector<HTMLButtonElement>('.cart-close')!
     expect(closeButton.hidden).toBe(false)
@@ -986,6 +988,7 @@ describe('quantity controls on the page', () => {
     const pageMessages = document.querySelectorAll('.cart-unavailable')
     expect(pageMessages.length).toBe(1)
     const pageMessage = pageMessages[0] as HTMLElement
+    expect(pageMessage.textContent).toBe(dialogMessage.textContent)
     expect(document.querySelector('main')!.firstElementChild).toBe(pageMessage)
     expect(pageMessage.getAttribute('tabindex')).toBe('-1')
 
