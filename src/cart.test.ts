@@ -870,6 +870,16 @@ describe('quantity controls on the page', () => {
     expect(document.querySelector<HTMLButtonElement>('.cart-close')!.hidden).toBe(true)
   })
 
+  it('checkout requirement 1: names a one-item cart button with the singular accessible name', async () => {
+    stubDialog()
+    await loadPage()
+
+    increaseFor('al-pastor').click()
+
+    expect(document.querySelector('.cart-count')!.textContent).toBe('1')
+    expect(cartButton().getAttribute('aria-label')).toBe('Checkout cart, 1 item')
+  })
+
   it('checkout requirements 1 to 3: lists selections in page order with labels, totals and icon count', async () => {
     const calls = stubDialog()
     await loadPage()

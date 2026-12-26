@@ -58,7 +58,8 @@ export function setupCartDialog(
   function updateCartIcon() {
     const summary = cart.summary()
     count.textContent = String(summary.count)
-    button.setAttribute('aria-label', `Checkout cart, ${summary.count} items`)
+    const itemNoun = summary.count === 1 ? 'item' : 'items'
+    button.setAttribute('aria-label', `Checkout cart, ${summary.count} ${itemNoun}`)
     button.hidden = cart.unavailable
   }
 

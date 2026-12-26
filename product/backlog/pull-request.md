@@ -2,12 +2,6 @@
 
 # pull-request
 
-* The cart button's accessible name says "1 items" when exactly one item is selected.
-Severity: 2/10, Risk: 2/10
-updateCartIcon in src/cart-dialog.ts sets the fixed cart button's aria-label to the template 'Checkout cart, {count} items' for every count, so a single selected item (for example one restored saved quantity at page load, or one stepper click before opening the dialog) makes the name screen readers announce for that button "Checkout cart, 1 items", while the visible badge next to the aria-hidden cart icon correctly shows only the number 1. src/cart.test.ts asserts this label only for 0 items on an empty cart and for 3 items after three stepper clicks, and no case asserts it with a count of exactly one.
-A screen-reader user tabbing to the checkout button hears an ungrammatical count that sighted users never see, which undermines trust in the label at the exact moment they are checking how much they have selected before opening the dialog.
-
-
 * The call-ahead failure message is defined separately for the page and dialog presentations, duplicating its wording and styling.
 Severity: 2/10, Risk: 2/10
 In `src/cart-controls.ts`, `ensureCartUnavailableMessage` creates the page message and sets its text to 'Cart unavailable. Please call ahead to order.', while the `cartSection` markup in `src/cart-dialog.ts` hardcodes that same sentence in the separate `.cart-dialog-unavailable` element. In `src/cart.css`, the new `.cart-dialog-unavailable` rule repeats the existing `.cart-unavailable` rule's padding, border-radius, background, color and font-weight declarations, adding only a top margin. `src/cart.test.ts` covers the area by asserting that same literal text on the page message in the load and write failure cases and on the dialog message in the failed Cancel case, but no production definition is shared between the two presentations.
