@@ -18,7 +18,7 @@ The menu has three sections in order, Tacos, Drinks and Desserts. Each item show
 
 ### Prices
 
-The menu labels the amounts as sample prices per taco in US dollars. Potato & Egg costs $3.50. Al Pastor, Carnitas, Pollo Asado, Mushroom & Poblano and Black Bean & Sweet Potato cost $4.00 each. Carne Asada costs $4.50. Birria and Baja Fish cost $5.00 each. Chipotle Shrimp costs $5.50.
+The menu labels the amounts as sample prices per taco in US dollars. Potato & Egg costs $3.50. Al Pastor, Carnitas, Pollo Asado, Mushroom & Poblano and Black Bean & Sweet Potato cost $4.00 each. Carne Asada costs $4.50. Birria and Baja Fish cost $5.00 each. Chipotle Shrimp costs $5.50. El Suplex costs $7.50 per taco.
 
 Sample drink prices are $3.50 each for Watermelon Agua Fresca and Horchata and $3.00 each for Hibiscus Tea and Mexican Limeade. Sample dessert prices per serving are $4.00 for Churros, $4.50 for Caramel Flan, $5.00 for Tres Leches Cake and $3.00 for Mango Paleta.
 

@@ -1,6 +1,6 @@
 import './style.css'
 import './special.css'
-import { tacos } from './tacos.js'
+import { special, tacos } from './tacos.js'
 import { drinks, desserts } from './refreshments.js'
 import { reviewsSection, setupReviews } from './reviews.js'
 
@@ -40,7 +40,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     alt="Smoked brisket taco with red and green salsa, queso fresco and cilantro">
   <div>
     <h2 id="special-title">Today's Special</h2>
-    <h3>El Suplex</h3>
+    <h3>${special.name}</h3>
+    <p>${special.price} per taco</p>
     <p>Smoked brisket, salsa roja, queso fresco, salsa verde and cilantro on a toasted corn tortilla.</p>
   </div>
   <div class="luchador">
