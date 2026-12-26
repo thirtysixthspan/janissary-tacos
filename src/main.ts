@@ -27,4 +27,24 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     `).join('')}
   </ul>
 </main>
+
+<section class="about" aria-labelledby="about-title">
+  <h2 id="about-title">About JT's</h2>
+  <div class="visit">
+    <div>
+      <img src="/jts-truck.webp" width="1200" height="800" loading="lazy"
+        alt="JT's red and cream taco truck under the oak trees beside picnic tables">
+      <h3>Sample hours</h3>
+      <p>Tuesday–Sunday, 11 am–9 pm</p>
+      <p>Monday closed</p>
+    </div>
+    <div>
+      <img src="/park-map.png" width="1000" height="620" loading="lazy"
+        alt="Map of JT's on South 1st Street between West Gibson and West Elizabeth">
+      <h3>1311 S. 1st St. Park</h3>
+      <address>1311 S. 1st St., Austin, TX 78704</address>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=30.2507445,-97.754281">Get directions</a>
+    </div>
+  </div>
+</section>
 `

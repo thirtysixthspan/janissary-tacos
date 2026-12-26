@@ -72,7 +72,8 @@ p {
   }
 }
 
-main {
+main,
+.about {
   padding: clamp(24px, 5vw, 64px);
 }
 
@@ -136,5 +137,49 @@ li {
     color: #74553e;
     font-size: 0.95rem;
     line-height: 1.4;
+  }
+}
+
+.about {
+  background: #a42618;
+  color: #fff6dc;
+
+  .visit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(24px, 5vw, 64px);
+    margin-top: 32px;
+
+    @media (max-width: 740px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  h3 {
+    margin: 20px 0 6px;
+    color: #ffcf63;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  a {
+    display: inline-block;
+    color: inherit;
+    font-weight: 700;
+    text-underline-offset: 4px;
+    padding-block: 10px;
   }
 }

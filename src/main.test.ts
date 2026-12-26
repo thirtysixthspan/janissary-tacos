@@ -61,3 +61,32 @@ it('identifies the sample prices and replaces the starter page content', () => {
   expect(document.body.textContent).not.toContain('Get started')
   expect(document.querySelector('#counter, #next-steps')).toBeNull()
 })
+
+it('shows the truck and location map in About after the menu', () => {
+  const about = document.querySelector('main + section')
+  expect(about?.querySelector('h2')?.textContent).toBe("About JT's")
+  const images = Array.from(about!.querySelectorAll('img'), image => [
+    image.getAttribute('src'),
+    image.alt,
+  ])
+  expect(images).toEqual([
+    ['/jts-truck.webp', expect.stringMatching(/JT's.*taco truck.*picnic tables/)],
+    ['/park-map.png', expect.stringMatching(/South 1st Street.*Gibson.*Elizabeth/)],
+  ])
+})
+
+it('gives the park address and directions to the park coordinates', () => {
+  const about = document.querySelector('main + section')
+  expect(about?.textContent).toContain('1311 S. 1st St. Park')
+  expect(about?.querySelector('address')?.textContent).toBe('1311 S. 1st St., Austin, TX 78704')
+  const link = about!.querySelector('a')!
+  expect(link.textContent).toBe('Get directions')
+  expect(link.href).toBe('https://www.google.com/maps/dir/?api=1&destination=30.2507445,-97.754281')
+})
+
+it('labels the sample hours and shows the closed day', () => {
+  const about = document.querySelector('main + section')
+  expect(about?.textContent).toContain('Sample hours')
+  expect(about?.textContent).toContain('Tuesday–Sunday, 11 am–9 pm')
+  expect(about?.textContent).toContain('Monday closed')
+})
