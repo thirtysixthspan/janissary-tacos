@@ -2,9 +2,18 @@ import './style.css'
 import heroImg from './assets/hero.png'
 import typescriptLogo from './assets/typescript.svg'
 import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import { setupCounter } from './counter.js'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
+<header class="truck-banner">
+  <div>
+    <p>Taco Truck</p>
+    <h1>JT's</h1>
+    <address>1311 S. 1st St. Park<br>South Austin, Texas</address>
+  </div>
+  <img src="/tacos/al-pastor.webp" alt="">
+</header>
+
 <section id="center">
   <div class="hero">
     <img src="${heroImg}" class="base" width="170" height="179">
@@ -12,7 +21,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <img src="${viteLogo}" class="vite" alt="Vite logo" />
   </div>
   <div>
-    <h1>Get started</h1>
+    <h2>Get started</h2>
     <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
   </div>
   <button id="counter" type="button" class="counter"></button>
