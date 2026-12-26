@@ -1,0 +1,123 @@
+.reviews {
+  padding: clamp(24px, 5vw, 64px);
+  padding-bottom: clamp(46px, 5vw, 64px);
+  background: #ffcf63;
+
+  .ratings,
+  .review-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .ratings {
+    margin-top: 16px;
+  }
+
+  .review-controls {
+    margin: 36px 0 24px;
+    gap: 10px;
+  }
+
+  h3 {
+    margin-right: auto;
+    font-size: 1.25rem;
+  }
+
+  .position {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  button {
+    width: 48px;
+    height: 48px;
+    border: 2px solid;
+    border-radius: 50%;
+    color: inherit;
+    background: transparent;
+    font: 700 1.5rem/1 system-ui, sans-serif;
+    cursor: pointer;
+
+    &:hover {
+      background: #fffaf0;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #392317;
+      outline-offset: 3px;
+    }
+  }
+
+  .bubbles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  figure {
+    margin: 0;
+    min-height: 12rem;
+    display: flex;
+    flex-direction: column;
+    background: #fffaf0;
+    border-radius: 28px;
+    padding: 24px;
+    position: relative;
+
+    &:nth-child(2) {
+      background: #c4e4d1;
+    }
+
+    &:nth-child(3) {
+      background: #ffc3b0;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 32px;
+      top: calc(100% - 1px);
+      width: 28px;
+      height: 22px;
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+  }
+
+  .stars {
+    color: #a42618;
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+  }
+
+  blockquote {
+    margin: 12px 0 20px;
+    font-size: 1.13rem;
+    line-height: 1.4;
+  }
+
+  figcaption {
+    margin-top: auto;
+    font-weight: 750;
+  }
+
+  @media (max-width: 740px) {
+    h3 {
+      flex-basis: 100%;
+    }
+
+    .position {
+      margin-right: auto;
+    }
+
+    .bubbles {
+      grid-template-columns: 1fr;
+    }
+
+    figure:not(:first-child) {
+      display: none;
+    }
+  }
+}

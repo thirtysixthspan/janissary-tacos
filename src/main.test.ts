@@ -90,3 +90,46 @@ it('labels the sample hours and shows the closed day', () => {
   expect(about?.textContent).toContain('Tuesday–Sunday, 11 am–9 pm')
   expect(about?.textContent).toContain('Monday closed')
 })
+
+it('shows the full rating breakdown separately from the sample reviews', () => {
+  const section = document.querySelector('.about + section')!
+  expect(section.querySelector('h2')?.textContent).toBe('Reviews')
+  expect(section.querySelector('h3')?.textContent).toBe('Sample reviews')
+  const counts = section.querySelectorAll('.ratings > *')
+  expect(Array.from(counts, count => count.textContent)).toEqual([
+    '240 reviews', '215 five-star', '24 four-star', '1 one-star',
+  ])
+})
+
+it('cycles through twelve distinct samples with one complaint about the tacos', () => {
+  const next = document.querySelector<HTMLButtonElement>('[aria-label="Next review"]')!
+  const quotes = new Set<string>()
+  const complaints = []
+  for (let index = 0; index < 12; index++) {
+    const first = document.querySelector('.reviews figure')!
+    const quote = first.querySelector('blockquote')!.textContent!
+    expect(first.querySelector('figcaption')?.textContent).toContain('Austin')
+    expect(quote).not.toBe('')
+    quotes.add(quote)
+    if (first.querySelector('[aria-label="1 out of 5 stars"]')) {
+      complaints.push(quote)
+    }
+    next.click()
+  }
+  expect(quotes.size).toBe(12)
+  expect(complaints).toEqual([expect.stringMatching(/can’t stop eating these tacos.*outlawed/)])
+})
+
+it('wraps in both directions and announces the first visible review position', () => {
+  const previous = document.querySelector<HTMLButtonElement>('[aria-label="Previous review"]')!
+  const next = document.querySelector<HTMLButtonElement>('[aria-label="Next review"]')!
+  const position = document.querySelector('.reviews [aria-live="polite"]')!
+  const firstQuote = document.querySelector('.reviews blockquote')!.textContent
+  expect(position.textContent).toBe('1 of 12')
+  previous.click()
+  expect(position.textContent).toBe('12 of 12')
+  expect(document.querySelector('.reviews blockquote')?.textContent).toContain('outlawed')
+  next.click()
+  expect(position.textContent).toBe('1 of 12')
+  expect(document.querySelector('.reviews blockquote')?.textContent).toBe(firstQuote)
+})
