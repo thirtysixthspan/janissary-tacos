@@ -19,6 +19,28 @@ it("introduces JT's and its South Austin location in the page banner", () => {
   expect(address?.textContent).toContain('South Austin, Texas')
 })
 
+it('features El Luchador with its sample price and ingredient photo above the menu', () => {
+  const section = document.querySelector('header + main > section:first-child')!
+  expect(section.querySelector('h2')?.textContent).toBe('Today’s Special')
+  expect(section.querySelector('p')?.textContent).toBe('Sample price per taco')
+  expect(section.querySelector('h3')?.textContent).toBe('El Luchador')
+  expect(section.querySelector('h3 + p')?.textContent).toBe('$5.50')
+  const photo = section.querySelector<HTMLImageElement>('li img')!
+  expect(photo.alt).toBe('Smoked brisket with pickled red onion, cilantro and salsa verde')
+  expect(section.querySelector('.ingredients')?.textContent).toBe(photo.alt)
+  expect(photo.getAttribute('src')).toBe('/tacos/el-luchador.webp')
+  expect(import.meta.glob('/public/tacos/*.webp')).toHaveProperty(['/public/tacos/el-luchador.webp'])
+})
+
+it('pairs the masked wrestler with his Spanish praise for the taco', () => {
+  const wrestler = document.querySelector('main > section:first-child figure')!
+  const image = wrestler.querySelector('img')!
+  expect(image.getAttribute('src')).toBe('/luchador.webp')
+  expect(import.meta.glob('/public/*.webp')).toHaveProperty(['/public/luchador.webp'])
+  expect(image.alt).toMatch(/lucha libre wrestler.*taco/)
+  expect(wrestler.querySelector('figcaption[lang="es"]')?.textContent).toBe('¡Qué chido está este taco!')
+})
+
 it('lists each taco with its individual price below the banner', () => {
   const items = document.querySelectorAll('header + main [aria-label="Tacos"] li')
   const menu = Array.from(items, item => [
@@ -56,7 +78,7 @@ it('pairs each taco with its own photo and ingredient description', () => {
 })
 
 it('identifies the sample prices and replaces the starter page content', () => {
-  expect(document.querySelector('main h2')?.textContent).toBe('Tacos')
+  expect(document.querySelector('main [aria-label="Tacos"] h2')?.textContent).toBe('Tacos')
   expect(document.querySelector('main [aria-label="Tacos"] > p')?.textContent).toBe('Sample prices per taco')
   expect(document.body.textContent).not.toContain('Get started')
   expect(document.querySelector('#counter, #next-steps')).toBeNull()
@@ -64,7 +86,9 @@ it('identifies the sample prices and replaces the starter page content', () => {
 
 it('groups the menu into tacos, drinks and desserts in order', () => {
   const headings = document.querySelectorAll('main section h2')
-  expect(Array.from(headings, heading => heading.textContent)).toEqual(['Tacos', 'Drinks', 'Desserts'])
+  expect(Array.from(headings, heading => heading.textContent)).toEqual([
+    'Today’s Special', 'Tacos', 'Drinks', 'Desserts',
+  ])
 })
 
 it.each([
@@ -81,7 +105,7 @@ it.each([
 
 it('pairs each drink and dessert with its own local photo and description', () => {
   const photos = import.meta.glob(['/public/drinks/*.webp', '/public/desserts/*.webp'])
-  const rows = document.querySelectorAll('main section:not([aria-label="Tacos"]) li')
+  const rows = document.querySelectorAll('main [aria-label="Drinks"] li, main [aria-label="Desserts"] li')
   const paths = Array.from(rows, row => {
     const image = row.querySelector('img')!
     expect(image.alt).toBe(row.querySelector('.ingredients')?.textContent)

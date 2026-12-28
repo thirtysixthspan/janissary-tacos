@@ -1,7 +1,28 @@
 import './style.css'
+import './special.css'
 import { tacos } from './tacos.js'
 import { drinks, desserts } from './refreshments.js'
 import { reviewsSection, setupReviews } from './reviews.js'
+
+const special = {
+  name: 'El Luchador',
+  price: '$5.50',
+  image: '/tacos/el-luchador.webp',
+  alt: 'Smoked brisket with pickled red onion, cilantro and salsa verde',
+}
+
+function menuItem(item: typeof tacos[number]) {
+  return `
+    <li>
+      <img src="${item.image}" alt="${item.alt}" width="800" height="800">
+      <div>
+        <h3>${item.name}</h3>
+        <p>${item.price}</p>
+        <p class="ingredients">${item.alt}</p>
+      </div>
+    </li>
+  `
+}
 
 function menuSection(title: string, serving: string, items: typeof tacos) {
   return `
@@ -9,16 +30,7 @@ function menuSection(title: string, serving: string, items: typeof tacos) {
       <h2>${title}</h2>
       <p>Sample prices per ${serving}</p>
       <ul role="list">
-        ${items.map(item => `
-          <li>
-            <img src="${item.image}" alt="${item.alt}" width="800" height="800">
-            <div>
-              <h3>${item.name}</h3>
-              <p>${item.price}</p>
-              <p class="ingredients">${item.alt}</p>
-            </div>
-          </li>
-        `).join('')}
+        ${items.map(menuItem).join('')}
       </ul>
     </section>
   `
@@ -35,6 +47,18 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 </header>
 
 <main>
+  <section class="special" aria-labelledby="special-title">
+    <h2 id="special-title">Today’s Special</h2>
+    <p>Sample price per taco</p>
+    <ul role="list">
+      ${menuItem(special)}
+    </ul>
+    <figure>
+      <img src="/luchador.webp" width="600" height="600"
+        alt="A masked lucha libre wrestler raises his fist and grins as he brings a taco to his mouth">
+      <figcaption lang="es">¡Qué chido está este taco!</figcaption>
+    </figure>
+  </section>
   ${menuSection('Tacos', 'taco', tacos)}
   ${menuSection('Drinks', 'drink', drinks)}
   ${menuSection('Desserts', 'serving', desserts)}
