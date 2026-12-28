@@ -1,5 +1,11 @@
 # Taco Menu
 
+### Today's Special
+
+El Luchador features grilled steak, roasted poblano, queso fresco and salsa roja on a corn tortilla for a sample price of $5.50. A photo shows the taco beside a cartoon luchador eager to take a bite. His speech bubble reads “¡Me late este taco!”
+
+The photo, taco details and wrestler appear side by side on wide screens. On narrow screens, the details appear first, followed by the photo and the wrestler.
+
 ### Selection
 
 The menu offers Al Pastor, Carne Asada, Carnitas, Birria, Pollo Asado, Baja Fish, Chipotle Shrimp, Mushroom & Poblano, Potato & Egg, and Black Bean & Sweet Potato.

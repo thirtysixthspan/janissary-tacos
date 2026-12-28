@@ -1,4 +1,5 @@
 import './style.css'
+import './special.css'
 import { tacos } from './tacos.js'
 import { drinks, desserts } from './refreshments.js'
 import { reviewsSection, setupReviews } from './reviews.js'
@@ -35,6 +36,21 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 </header>
 
 <main>
+  <section class="special" aria-labelledby="special-title">
+    <div class="special-details">
+      <h2 id="special-title">Today's Special</h2>
+      <h3>El Luchador</h3>
+      <p>Sample price $5.50</p>
+      <p>Grilled steak, roasted poblano, queso fresco and salsa roja on a corn tortilla.</p>
+    </div>
+    <img class="special-photo" src="/special/el-luchador.webp" width="800" height="800"
+      alt="Steak taco with roasted poblano, crumbled queso fresco and salsa roja">
+    <div class="luchador">
+      <img src="/special/wrestler.webp" width="800" height="800"
+        alt="A masked luchador eagerly lifts a taco to his open mouth">
+      <p lang="es-MX">¡Me late este taco!</p>
+    </div>
+  </section>
   ${menuSection('Tacos', 'taco', tacos)}
   ${menuSection('Drinks', 'drink', drinks)}
   ${menuSection('Desserts', 'serving', desserts)}

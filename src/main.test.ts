@@ -19,6 +19,31 @@ it("introduces JT's and its South Austin location in the page banner", () => {
   expect(address?.textContent).toContain('South Austin, Texas')
 })
 
+it('features El Luchador above the regular tacos with a sample price and ingredients', () => {
+  const special = document.querySelector('header + main > section:first-child')!
+  expect(special.querySelector('h3')?.textContent).toBe('El Luchador')
+  expect(special.textContent).toContain('Sample price $5.50')
+  expect(special.textContent).toMatch(/steak.*poblano.*queso fresco.*salsa roja/)
+  expect(special.nextElementSibling?.getAttribute('aria-label')).toBe('Tacos')
+})
+
+it('shows separate local images of the special taco and the eager wrestler', () => {
+  const assets = import.meta.glob('/public/special/*.webp')
+  const images = document.querySelectorAll<HTMLImageElement>('.special img')
+  expect(images).toHaveLength(2)
+  expect(images[0].alt).toMatch(/steak taco/i)
+  expect(images[1].alt).toMatch(/masked luchador.*taco/i)
+  expect(images[0].src).not.toBe(images[1].src)
+  for (const image of images) {
+    expect(assets).toHaveProperty(['/public' + image.getAttribute('src')])
+  }
+})
+
+it('presents the wrestler’s speech in Mexican Spanish', () => {
+  const speech = document.querySelector('.luchador [lang="es-MX"]')
+  expect(speech?.textContent).toBe('¡Me late este taco!')
+})
+
 it('lists each taco with its individual price below the banner', () => {
   const items = document.querySelectorAll('header + main [aria-label="Tacos"] li')
   const menu = Array.from(items, item => [
@@ -56,7 +81,6 @@ it('pairs each taco with its own photo and ingredient description', () => {
 })
 
 it('identifies the sample prices and replaces the starter page content', () => {
-  expect(document.querySelector('main h2')?.textContent).toBe('Tacos')
   expect(document.querySelector('main [aria-label="Tacos"] > p')?.textContent).toBe('Sample prices per taco')
   expect(document.body.textContent).not.toContain('Get started')
   expect(document.querySelector('#counter, #next-steps')).toBeNull()
@@ -64,7 +88,8 @@ it('identifies the sample prices and replaces the starter page content', () => {
 
 it('groups the menu into tacos, drinks and desserts in order', () => {
   const headings = document.querySelectorAll('main section h2')
-  expect(Array.from(headings, heading => heading.textContent)).toEqual(['Tacos', 'Drinks', 'Desserts'])
+  const titles = Array.from(headings, heading => heading.textContent)
+  expect(titles).toEqual(["Today's Special", 'Tacos', 'Drinks', 'Desserts'])
 })
 
 it.each([
